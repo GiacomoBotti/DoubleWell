@@ -110,7 +110,7 @@
 
        ! Total Hermite Matrices
 !       write(*,*) eta_const
-       write(*,*) rho_const
+!       write(*,*) rho_const
        Xtot=(X4mat/16.d0/eta_const)+rho_const*X3mat&
              +sigma_const*X2mat/2.d0      
 !       Xcvec=matmul(Xtot,cvec)
