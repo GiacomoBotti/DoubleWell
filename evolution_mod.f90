@@ -211,6 +211,7 @@
 
        write(*,*) "Backpropagating for ",trj(5)," steps"
        do j = 1,trj(5)
+         !write(*,*) "Step: ",j
          time = time + back
          !write(*,*) time
          ci = c_static(nd,back,ci,S00M,H00M)
@@ -232,7 +233,7 @@
        do k = 1,nprint
        frac = real(k) / real(nprint)
        pos = int(bar_width * frac)
-       if (mod(k, nprint/100) == 0 .or. j == nprint) then
+       if (mod(k, max(1,nprint/100)) == 0 .or. j == nprint) then
        bar = repeat('#', pos) // repeat('-', bar_width - pos)
        end if
        !if (k.eq.nprint/2) then

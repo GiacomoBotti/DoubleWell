@@ -418,7 +418,7 @@
        write(*,*) "N squared: ", Nsq
 
        write(*,*) "------------------------------"
-       V0 = fun_V0(nd,qtot,cvec,Bmat,Y0,X4,X2,X1,X0)
+       V0 = fun_V0(nd,qtot,cvec,Bmat,Y0,X4,X3,X2,X1,X0)
        write(*,*) "V0(1,1) ", V0(1,1)
        
        write(*,*) "------------------------------"
@@ -427,7 +427,7 @@
        write(*,*) V1
 
        write(*,*) "------------------------------"
-       V2 = fun_V2(nd,qtot,cvec,Bmat,Y0,X2,X0)
+       V2 = fun_V2(nd,qtot,cvec,Bmat,Y0,X2,X1,X0)
        write(*,*) "V2: "
        do i = 1,nd+1
          write(*,*) V2(i,:)
@@ -1019,6 +1019,822 @@
        close(2000)
        close(2001)
        close(2002)
+      end subroutine
+
+!......Check Gauss-Hermite quadrature.................................
+
+       subroutine check_gauss_hermite()
+       ! Checks Gauss-Hermite nodes, weights and moments
+
+       integer, parameter :: n = 3
+       integer :: i
+       real*8 :: pi,tol
+       real*8 :: m0,m2,m4
+       real*8 :: err_nodes,err_weights
+       real*8, dimension(n) :: nodes,weights
+       real*8, dimension(n) :: exact_nodes,exact_weights
+
+       pi = acos(-1.d0)
+       tol = 1.d-12
+
+       ! Analytical nodes and weights
+       exact_nodes = (/ -sqrt(1.5d0),0.d0,sqrt(1.5d0) /)
+       exact_weights = sqrt(pi)*(/ 1.d0/6.d0, &
+                                  2.d0/3.d0, &
+                                  1.d0/6.d0 /)
+
+       ! Compute Gauss-Hermite quadrature
+       call gauss_hermite(n,nodes,weights)
+
+       ! Compare nodes and weights
+       write(*,*) "Gauss-Hermite quadrature: N = ",n
+       write(*,*)
+       write(*,*) "Nodes:"
+       do i = 1,n
+          write(*,'(I4,3ES22.12)') i,nodes(i), &
+                                  exact_nodes(i), &
+                                  nodes(i)-exact_nodes(i)
+       end do
+
+       write(*,*)
+       write(*,*) "Weights:"
+       do i = 1,n
+          write(*,'(I4,3ES22.12)') i,weights(i), &
+                                  exact_weights(i), &
+                                  weights(i)-exact_weights(i)
+       end do
+
+       ! Maximum errors
+       err_nodes = maxval(abs(nodes-exact_nodes))
+       err_weights = maxval(abs(weights-exact_weights))
+
+       ! Gaussian moments
+       m0 = sum(weights)
+       m2 = sum(weights*nodes**2)
+       m4 = sum(weights*nodes**4)
+
+       write(*,*)
+       write(*,*) "Gaussian moments:"
+       write(*,'(A,2ES22.12)') " M0: ",m0,sqrt(pi)
+       write(*,'(A,2ES22.12)') " M2: ",m2,sqrt(pi)/2.d0
+       write(*,'(A,2ES22.12)') " M4: ",m4,3.d0*sqrt(pi)/4.d0
+
+       write(*,*)
+       write(*,*) "Maximum node error:   ",err_nodes
+       write(*,*) "Maximum weight error: ",err_weights
+
+       ! Final check
+       if (err_nodes.gt.tol.or.err_weights.gt.tol.or. &
+           abs(m0-sqrt(pi)).gt.tol.or. &
+           abs(m2-sqrt(pi)/2.d0).gt.tol.or. &
+           abs(m4-3.d0*sqrt(pi)/4.d0).gt.tol) then
+
+          write(*,*) "Gauss-Hermite quadrature: FAILED"
+          stop 1
+
+       else
+
+          write(*,*) "Gauss-Hermite quadrature: PASSED"
+
+       end if
+
+       end subroutine
+
+!......Check Gauss-Hermite integrals.................................
+
+       subroutine check_XnMat_GH()
+       ! Compares Cavalieri-Simpson and Gauss-Hermite integrals
+       ! for three different Gaussian configurations
+
+       implicit none
+
+       integer, parameter :: nd = 2
+       integer, parameter :: ntest = 3
+       integer, parameter :: nrepeat = 100
+
+       integer :: i,j,k,pow
+       real*8 :: a,q,beta
+       real*8 :: t0,t1,time_CS,time_GH
+       real*8 :: err_abs,err_rel,denom
+       real*8 :: speedup
+       real*8, dimension(nd) :: avec
+       real*8, dimension(nd,nd) :: Amat
+       real*8, dimension(nh,nh) :: Xmat_CS,Xmat_GH
+
+       ! Initialize quadrature
+       call gauss_hermite(ngh,gh_nodes,gh_weights)
+
+       write(*,*)
+       write(*,*) "=============================================="
+       write(*,*) "     GAUSS-HERMITE INTEGRAL COMPARISON"
+       write(*,*) "=============================================="
+       write(*,*) "Number of Hermite polynomials:",nh
+       write(*,*) "Gauss-Hermite nodes:",ngh
+       write(*,*) "Cavalieri-Simpson steps:",gstep
+       write(*,*) "Timing repetitions:",nrepeat
+
+       do k = 1,ntest
+
+          ! TEST PARAMETERS
+          Amat(:,:) = 0.d0
+          Amat(1,1) = 1.d0
+          Amat(2,2) = 1.d0
+
+          select case(k)
+
+          case(1)
+             q = 0.d0
+             a = 1.d0
+             avec = (/ 0.d0,0.d0 /)
+             pow = 0
+
+          case(2)
+             q = 1.5d0
+             a = 1.5d0
+             avec = (/ 0.2d0,0.1d0 /)
+             pow = 2
+
+          case(3)
+             q = -2.d0
+             a = 0.8d0
+             avec = (/ 0.1d0,0.2d0 /)
+             pow = 4
+
+          end select
+
+          beta = a-dot_product(avec,avec)
+
+          write(*,*)
+          write(*,*) "----------------------------------------------"
+          write(*,*) "TEST ",k
+          write(*,*) "----------------------------------------------"
+          write(*,*) "q    =",q
+          write(*,*) "a    =",a
+          write(*,*) "beta =",beta
+          write(*,*) "pow  =",pow
+
+          ! Cavalieri-Simpson timing
+          call cpu_time(t0)
+
+          do i = 1,nrepeat
+             Xmat_CS = int_XnMat_CS(nd,pow,a,avec,Amat,q)
+          end do
+
+          call cpu_time(t1)
+          time_CS = (t1-t0)/dfloat(nrepeat)
+
+          ! Gauss-Hermite timing
+          call cpu_time(t0)
+
+          do i = 1,nrepeat
+             Xmat_GH = int_XnMat(nd,pow,a,avec,Amat,q)
+          end do
+
+          call cpu_time(t1)
+          time_GH = (t1-t0)/dfloat(nrepeat)
+
+          ! Error analysis
+          err_abs = maxval(abs(Xmat_CS-Xmat_GH))
+
+          denom = maxval(abs(Xmat_GH))
+
+          if (denom.gt.1.d-14) then
+             err_rel = err_abs/denom
+          else
+             err_rel = 0.d0
+          end if
+
+          ! Print matrix comparison
+          write(*,*)
+          write(*,*) "Matrix elements:"
+          write(*,*) "  i   j          CS", &
+                     "              GH", &
+                     "          Difference"
+
+          do i = 1,nh
+             do j = 1,nh
+
+                write(*,'(2I4,3ES18.8)') i,j, &
+                     Xmat_CS(i,j), &
+                     Xmat_GH(i,j), &
+                     Xmat_CS(i,j)-Xmat_GH(i,j)
+
+             end do
+          end do
+
+          ! Print errors
+          write(*,*)
+          write(*,*) "Maximum absolute error:",err_abs
+          write(*,*) "Relative matrix error:",err_rel
+
+          ! Print timing
+          write(*,*)
+          write(*,*) "Average CPU time per integral:"
+          write(*,'(A,ES14.6,A)') " CS: ",time_CS," s"
+          write(*,'(A,ES14.6,A)') " GH: ",time_GH," s"
+
+          if (time_GH.gt.0.d0) then
+             speedup = time_CS/time_GH
+             write(*,'(A,F12.3,A)') &
+                  " Speedup: ",speedup," x"
+          end if
+
+       end do
+
+       write(*,*)
+       write(*,*) "=============================================="
+       write(*,*) "        END OF INTEGRAL COMPARISON"
+       write(*,*) "=============================================="
+
+       end subroutine
+
+!......Check Sb quadratic coefficients................................
+
+       subroutine check_Sb_coefficients()
+       ! Compares direct Sb with its quadratic representation
+       ! for three different Gaussian configurations
+
+       implicit none
+
+       integer, parameter :: nd = 2
+       integer, parameter :: ntest = 3
+       integer, parameter :: nx = 5
+
+       integer :: i,j,k
+       real*8 :: x,err_abs,err_rel,max_abs,max_rel,tol
+       real*8, dimension(nx) :: xgrid
+       real*8, dimension(nd+1) :: qi,qj,ppi,pj
+       complex*16 :: Ccoef,Dcoef,Ecoef
+       complex*16 :: Sb_direct,Sb_poly
+       complex*16, dimension(nd+1,nd+1) :: Bimat,Bjmat
+
+       tol = 1.d-12
+       xgrid = (/ -2.d0,-1.d0,0.d0,1.d0,2.d0 /)
+
+       write(*,*)
+       write(*,*) "=============================================="
+       write(*,*) "       SB QUADRATIC COEFFICIENT CHECK"
+       write(*,*) "=============================================="
+
+       do k = 1,ntest
+
+          ! Initialize parameters
+          qi(:) = 0.d0
+          qj(:) = 0.d0
+          ppi(:) = 0.d0
+          pj(:) = 0.d0
+
+          Bimat(:,:) = (0.d0,0.d0)
+          Bjmat(:,:) = (0.d0,0.d0)
+
+          do i = 1,nd+1
+             Bimat(i,i) = (1.d0,0.d0)
+             Bjmat(i,i) = (1.d0,0.d0)
+          end do
+
+          select case(k)
+
+          case(1)
+             ! Identical real Gaussians
+             qi = (/ 0.d0,0.d0,0.d0 /)
+             qj = qi
+
+          case(2)
+             ! Displaced Gaussians with different momenta
+             qi = (/ -1.d0,0.2d0,-0.1d0 /)
+             qj = (/  1.d0,-0.3d0,0.4d0 /)
+
+             ppi = (/ 0.5d0,0.2d0,-0.1d0 /)
+             pj  = (/ -0.3d0,0.1d0,0.4d0 /)
+
+          case(3)
+             ! Complex widths and active-bath correlations
+             qi = (/ -0.8d0,0.3d0,-0.2d0 /)
+             qj = (/  0.7d0,-0.4d0,0.5d0 /)
+
+             ppi = (/ 0.6d0,-0.2d0,0.3d0 /)
+             pj  = (/ -0.4d0,0.5d0,-0.1d0 /)
+
+             Bimat(1,1) = (1.2d0,0.3d0)
+             Bimat(2,2) = (1.1d0,0.2d0)
+             Bimat(3,3) = (0.9d0,-0.1d0)
+
+             Bjmat(1,1) = (0.8d0,-0.2d0)
+             Bjmat(2,2) = (1.3d0,0.1d0)
+             Bjmat(3,3) = (1.2d0,0.2d0)
+
+             Bimat(1,2) = (0.1d0,0.05d0)
+             Bimat(2,1) = Bimat(1,2)
+
+             Bimat(1,3) = (-0.08d0,0.03d0)
+             Bimat(3,1) = Bimat(1,3)
+
+             Bjmat(1,2) = (0.12d0,-0.04d0)
+             Bjmat(2,1) = Bjmat(1,2)
+
+             Bjmat(1,3) = (0.06d0,0.02d0)
+             Bjmat(3,1) = Bjmat(1,3)
+
+             Bimat(2,3) = (0.04d0,0.02d0)
+             Bimat(3,2) = Bimat(2,3)
+
+             Bjmat(2,3) = (-0.03d0,0.01d0)
+             Bjmat(3,2) = Bjmat(2,3)
+
+          end select
+
+          ! Compute quadratic coefficients
+          call fun_Sb_coeff(nd,qi,qj,ppi,pj, &
+                                   Bimat,Bjmat, &
+                                   Ccoef,Dcoef,Ecoef)
+
+          max_abs = 0.d0
+          max_rel = 0.d0
+
+          write(*,*)
+          write(*,*) "----------------------------------------------"
+          write(*,*) "TEST ",k
+          write(*,*) "----------------------------------------------"
+
+          write(*,*) "C = ",Ccoef
+          write(*,*) "D = ",Dcoef
+          write(*,*) "E = ",Ecoef
+
+          do j = 1,nx
+
+             x = xgrid(j)
+
+             ! Original function
+             Sb_direct = fun_Sb(nd,x,qi,qj,ppi,pj, &
+                                Bimat,Bjmat)
+
+             ! Quadratic representation
+             Sb_poly = exp(-Ccoef*x**2+Dcoef*x+Ecoef)
+
+             err_abs = abs(Sb_direct-Sb_poly)
+             err_rel = err_abs/max(abs(Sb_direct),1.d-14)
+
+             max_abs = max(max_abs,err_abs)
+             max_rel = max(max_rel,err_rel)
+
+             write(*,*)
+             write(*,'(A,F8.3)') " x = ",x
+
+             write(*,'(A,2ES22.12)') &
+                  " Direct: ",dble(Sb_direct),aimag(Sb_direct)
+
+             write(*,'(A,2ES22.12)') &
+                  " Poly:   ",dble(Sb_poly),aimag(Sb_poly)
+
+             write(*,'(A,2ES22.12)') &
+                  " Diff:   ",dble(Sb_direct-Sb_poly), &
+                              aimag(Sb_direct-Sb_poly)
+
+          end do
+
+          write(*,*)
+          write(*,*) "Maximum absolute error:",max_abs
+          write(*,*) "Maximum relative error:",max_rel
+
+          if (max_rel.le.tol) then
+             write(*,*) "TEST PASSED"
+          else
+             write(*,*) "TEST FAILED"
+          end if
+
+       end do
+
+       write(*,*)
+       write(*,*) "=============================================="
+       write(*,*) "          END OF SB COEFFICIENT CHECK"
+       write(*,*) "=============================================="
+
+       end subroutine
+
+!......Check Gauss-Hermite TauMat....................................
+
+       subroutine check_TauMat_GH()
+       ! Compares Cavalieri-Simpson and Gauss-Hermite TauMat
+       ! for three different Gaussian configurations
+
+       implicit none
+
+       integer, parameter :: nd = 2
+       integer, parameter :: ntest = 3
+       integer, parameter :: nrepeat = 100
+
+       integer :: i,j,k
+       real*8 :: t0,t1,time_CS,time_GH
+       real*8 :: err_abs,err_rel,denom,speedup
+       real*8, dimension(nd+1) :: qi,qj,ppi,pj
+       complex*16, dimension(nd+1,nd+1) :: Bimat,Bjmat
+       complex*16, dimension(nh,nh) :: Tau_CS,Tau_GH
+
+       ! Initialize quadrature
+       call gauss_hermite(ngh,gh_nodes,gh_weights)
+
+       write(*,*)
+       write(*,*) "=============================================="
+       write(*,*) "       GAUSS-HERMITE TAUMAT COMPARISON"
+       write(*,*) "=============================================="
+       write(*,*) "Number of Hermite polynomials:",nh
+       write(*,*) "Gauss-Hermite nodes:",ngh
+       write(*,*) "Cavalieri-Simpson steps:",gstep
+       write(*,*) "Timing repetitions:",nrepeat
+
+       do k = 1,ntest
+
+          ! Initialize parameters
+          qi(:) = 0.d0
+          qj(:) = 0.d0
+          ppi(:) = 0.d0
+          pj(:) = 0.d0
+
+          Bimat(:,:) = (0.d0,0.d0)
+          Bjmat(:,:) = (0.d0,0.d0)
+
+          do i = 1,nd+1
+             Bimat(i,i) = (1.d0,0.d0)
+             Bjmat(i,i) = (1.d0,0.d0)
+          end do
+
+          select case(k)
+
+          case(1)
+             ! Identical real Gaussians
+             qi = (/ 0.d0,0.d0,0.d0 /)
+             qj = qi
+
+          case(2)
+             ! Displaced Gaussians with different momenta
+             qi = (/ -1.d0,0.2d0,-0.1d0 /)
+             qj = (/  1.d0,-0.3d0,0.4d0 /)
+
+             ppi = (/ 0.5d0,0.2d0,-0.1d0 /)
+             pj  = (/ -0.3d0,0.1d0,0.4d0 /)
+
+          case(3)
+             ! Complex widths and active-bath correlations
+             qi = (/ -0.8d0,0.3d0,-0.2d0 /)
+             qj = (/  0.7d0,-0.4d0,0.5d0 /)
+
+             ppi = (/ 0.6d0,-0.2d0,0.3d0 /)
+             pj  = (/ -0.4d0,0.5d0,-0.1d0 /)
+
+             Bimat(1,1) = (1.2d0,0.3d0)
+             Bimat(2,2) = (1.1d0,0.2d0)
+             Bimat(3,3) = (0.9d0,-0.1d0)
+
+             Bjmat(1,1) = (0.8d0,-0.2d0)
+             Bjmat(2,2) = (1.3d0,0.1d0)
+             Bjmat(3,3) = (1.2d0,0.2d0)
+
+             Bimat(1,2) = (0.1d0,0.05d0)
+             Bimat(2,1) = Bimat(1,2)
+
+             Bimat(1,3) = (-0.08d0,0.03d0)
+             Bimat(3,1) = Bimat(1,3)
+
+             Bjmat(1,2) = (0.12d0,-0.04d0)
+             Bjmat(2,1) = Bjmat(1,2)
+
+             Bjmat(1,3) = (0.06d0,0.02d0)
+             Bjmat(3,1) = Bjmat(1,3)
+
+             Bimat(2,3) = (0.04d0,0.02d0)
+             Bimat(3,2) = Bimat(2,3)
+
+             Bjmat(2,3) = (-0.03d0,0.01d0)
+             Bjmat(3,2) = Bjmat(2,3)
+
+          end select
+
+          ! Warm-up calls
+          Tau_CS = int_TauMat_CS(nd,qi,qj,ppi,pj,Bimat,Bjmat)
+          Tau_GH = int_TauMat(nd,qi,qj,ppi,pj,Bimat,Bjmat)
+
+          ! Cavalieri-Simpson timing
+          call cpu_time(t0)
+
+          do i = 1,nrepeat
+             Tau_CS = int_TauMat_CS(nd,qi,qj,ppi,pj,Bimat,Bjmat)
+          end do
+
+          call cpu_time(t1)
+          time_CS = (t1-t0)/dble(nrepeat)
+
+          ! Gauss-Hermite timing
+          call cpu_time(t0)
+
+          do i = 1,nrepeat
+             Tau_GH = int_TauMat(nd,qi,qj,ppi,pj,Bimat,Bjmat)
+          end do
+
+          call cpu_time(t1)
+          time_GH = (t1-t0)/dble(nrepeat)
+
+          ! Error analysis
+          err_abs = maxval(abs(Tau_CS-Tau_GH))
+          denom = maxval(abs(Tau_CS))
+
+          if (denom.gt.1.d-14) then
+             err_rel = err_abs/denom
+          else
+             err_rel = 0.d0
+          end if
+
+          ! Print comparison
+          write(*,*)
+          write(*,*) "----------------------------------------------"
+          write(*,*) "TEST ",k
+          write(*,*) "----------------------------------------------"
+
+          write(*,*) "Matrix elements:"
+          write(*,*) " i   j       CS (Re,Im)        GH (Re,Im)"
+
+          do i = 1,nh
+             do j = 1,nh
+
+                write(*,'(2I4,4ES18.8)') i,j, &
+                     dble(Tau_CS(i,j)),aimag(Tau_CS(i,j)), &
+                     dble(Tau_GH(i,j)),aimag(Tau_GH(i,j))
+
+             end do
+          end do
+
+          write(*,*)
+          write(*,*) "Maximum absolute error:",err_abs
+          write(*,*) "Relative matrix error:",err_rel
+
+          write(*,*)
+          write(*,*) "Average CPU time per integral:"
+          write(*,'(A,ES14.6,A)') " CS: ",time_CS," s"
+          write(*,'(A,ES14.6,A)') " GH: ",time_GH," s"
+
+          if (time_GH.gt.0.d0) then
+             speedup = time_CS/time_GH
+             write(*,'(A,F12.3,A)') " Speedup: ",speedup," x"
+          end if
+
+       end do
+
+       write(*,*)
+       write(*,*) "=============================================="
+       write(*,*) "          END OF TAUMAT COMPARISON"
+       write(*,*) "=============================================="
+
+       end subroutine
+
+!......Check optimized PMat.........................................
+
+       subroutine check_PMat()
+       ! Compares original and optimized Cavalieri-Simpson PMat
+       ! for three Gaussian configurations
+
+        implicit none
+
+        integer, parameter :: nd = 2
+        integer, parameter :: ntest = 3
+        integer, parameter :: nrepeat = 100
+
+        integer :: i,j,k
+        real*8 :: q,t0,t1,time_og,time_new
+        real*8 :: err_abs,err_rel,denom,speedup
+        complex*16, dimension(nd+1,nd+1) :: Bmat
+        real*8, dimension(nh,nh) :: P_og,P_new
+
+        write(*,*)
+        write(*,*) "=============================================="
+        write(*,*) "       REACTION PROBABILITY COMPARISON"
+        write(*,*) "=============================================="
+        write(*,*) "Number of Hermite polynomials:",nh
+        write(*,*) "Cavalieri-Simpson steps:",gstep
+        write(*,*) "Timing repetitions:",nrepeat
+
+        do k = 1,ntest
+
+           ! Initialize parameters
+           q = 0.d0
+           Bmat(:,:) = (0.d0,0.d0)
+
+           do i = 1,nd+1
+              Bmat(i,i) = (1.d0,0.d0)
+           end do
+
+           select case(k)
+
+           case(1)
+              ! Gaussian centered at reaction boundary
+              q = 0.d0
+
+           case(2)
+              ! Displaced Gaussian
+              q = 1.5d0
+
+              Bmat(1,1) = (1.5d0,0.2d0)
+              Bmat(2,2) = (1.2d0,0.1d0)
+              Bmat(3,3) = (0.9d0,-0.1d0)
+
+              Bmat(1,2) = (0.2d0,0.05d0)
+              Bmat(2,1) = Bmat(1,2)
+
+              Bmat(1,3) = (-0.1d0,0.03d0)
+              Bmat(3,1) = Bmat(1,3)
+
+           case(3)
+              ! Negative center and correlated Gaussian
+              q = -2.d0
+
+              Bmat(1,1) = (0.8d0,0.3d0)
+              Bmat(2,2) = (1.1d0,0.2d0)
+              Bmat(3,3) = (0.9d0,-0.1d0)
+
+              Bmat(1,2) = (0.25d0,0.05d0)
+              Bmat(2,1) = Bmat(1,2)
+
+              Bmat(1,3) = (-0.15d0,0.03d0)
+              Bmat(3,1) = Bmat(1,3)
+
+              Bmat(2,3) = (0.1d0,0.02d0)
+              Bmat(3,2) = Bmat(2,3)
+
+           end select
+
+           ! Warm-up calls
+           P_og = int_PMat_og(nd,q,Bmat)
+           P_new = int_PMat(nd,q,Bmat)
+
+           ! Original CS timing
+           call cpu_time(t0)
+
+           do i = 1,nrepeat
+              P_og = int_PMat_og(nd,q,Bmat)
+           end do
+
+           call cpu_time(t1)
+           time_og = (t1-t0)/dble(nrepeat)
+
+           ! Optimized CS timing
+           call cpu_time(t0)
+
+           do i = 1,nrepeat
+              P_new = int_PMat(nd,q,Bmat)
+           end do
+
+           call cpu_time(t1)
+           time_new = (t1-t0)/dble(nrepeat)
+
+           ! Error analysis
+           err_abs = maxval(abs(P_og-P_new))
+           denom = maxval(abs(P_og))
+
+           if (denom.gt.1.d-14) then
+              err_rel = err_abs/denom
+           else
+              err_rel = 0.d0
+           end if
+
+           write(*,*)
+           write(*,*) "----------------------------------------------"
+           write(*,*) "TEST ",k
+           write(*,*) "----------------------------------------------"
+           write(*,*) "q = ",q
+
+           write(*,*)
+           write(*,*) "Matrix elements:"
+           write(*,*) " i   j          Original          Optimized"
+           write(*,*) "                  Difference"
+
+           do i = 1,nh
+              do j = 1,nh
+                 write(*,'(2I4,3ES20.10)') i,j, &
+                      P_og(i,j),P_new(i,j),P_og(i,j)-P_new(i,j)
+              end do
+           end do
+
+           write(*,*)
+           write(*,*) "Maximum absolute error:",err_abs
+           write(*,*) "Relative matrix error:",err_rel
+
+           write(*,*)
+           write(*,*) "Average CPU time per integral:"
+           write(*,'(A,ES14.6,A)') " Original:  ",time_og," s"
+           write(*,'(A,ES14.6,A)') " Optimized: ",time_new," s"
+
+           if (time_new.gt.0.d0) then
+              speedup = time_og/time_new
+              write(*,'(A,F12.3,A)') " Speedup: ",speedup," x"
+           end if
+
+        end do
+
+        write(*,*)
+        write(*,*) "=============================================="
+        write(*,*) "          END OF PMAT COMPARISON"
+        write(*,*) "=============================================="
+
+       end subroutine
+
+!.....Check effective potential........................................
+
+      subroutine check_effective_potential()
+      ! Checks V0, V1 and V2 with a reproducible two-mode test
+
+       integer, parameter :: nd = 2
+       integer :: i,j
+       real*8 :: a,Y0,Nsq,Norm,oldrho
+       real*8, dimension(nd+1) :: qtot,V1,V1zero
+       real*8, dimension(nd+1,nd+1) :: Bmat,V2,V2zero
+       real*8, dimension(nd) :: avec
+       real*8, dimension(nd,nd) :: Amat,LambdaMat,Tmat
+       real*8, dimension(nh,nh) :: X0,X1,X2,X3,X4,V0,V0zero,S00
+       complex*16, dimension(nh) :: cvec
+       complex*16 :: contract
+
+       write(*,*) "To be used with"
+       write(*,*) "check_effective_potential.mpl"
+
+       if (nh.ne.5 .or. nv.ne.2) then
+          write(*,*) 'Set nh=5 and nv=2 for this check'
+          stop
+       end if
+
+       !call gauss_hermite(ngh,gh_nodes,gh_weights)
+       !call GenHermMat()
+       !call matrix_pot()
+       cvec(:) = (1.d0,0.d0)
+       qtot = [1.d0,2.d0,3.d0]
+       Bmat = reshape([1.d0,0.1d0,0.15d0, &
+                       0.1d0,2.d0,0.15d0, &
+                       0.15d0,0.15d0,3.d0], [3,3])
+
+       call extractA(nd,Bmat,Amat,avec,a)
+       call diagonalization(nd,Amat,LambdaMat,Tmat)
+       Y0 = int_Y0(nd,LambdaMat)
+       Nsq = fun_Nsq(nd+1,Bmat)
+       X0 = int_XnMat(nd,0,a,avec,Amat,qtot(1))
+       X1 = int_XnMat(nd,1,a,avec,Amat,qtot(1))
+       X2 = int_XnMat(nd,2,a,avec,Amat,qtot(1))
+       X3 = int_XnMat(nd,3,a,avec,Amat,qtot(1))
+       X4 = int_XnMat(nd,4,a,avec,Amat,qtot(1))
+
+       call normalization(nd,qtot(1),cvec,Bmat,S00,Norm)
+       V0 = fun_V0(nd,qtot,cvec,Bmat,Y0,X4,X3,X2,X1,X0)
+       V1 = fun_V1(nd,qtot,cvec,Bmat,Y0,X3,X2,X1,X0)
+       V2 = fun_V2(nd,qtot,cvec,Bmat,Y0,X2,X1,X0)
+
+       oldrho = rho_const
+       rho_const = 0.d0
+       V0zero = fun_V0(nd,qtot,cvec,Bmat,Y0,X4,X3,X2,X1,X0)
+       V1zero = fun_V1(nd,qtot,cvec,Bmat,Y0,X3,X2,X1,X0)
+       V2zero = fun_V2(nd,qtot,cvec,Bmat,Y0,X2,X1,X0)
+       rho_const = oldrho
+
+       write(*,*) 'CHECK EFFECTIVE POTENTIAL: nh=5, nd=2'
+       write(*,*) 'qtot:',qtot
+       write(*,*) 'Bmat:'
+       do i=1,nd+1
+          write(*,'(3ES24.15)') Bmat(i,:)
+       end do
+       write(*,*) 'eta,rho,sigma,gamma:', &
+          eta_const,rho_const,sigma_const,gamma_const
+       write(*,*) 'Vmat:'
+       do i=1,nd
+          write(*,'(2ES24.15)') Vmat(i,:)
+       end do
+       write(*,*) 'Nsq,Y0,Norm:',Nsq,Y0,Norm
+       write(*,*) 'S00:'
+       do i=1,nh
+          write(*,'(5ES24.15)') S00(i,:)
+       end do
+       write(*,*) 'V0:'
+       do i=1,nh
+          write(*,'(5ES24.15)') V0(i,:)
+       end do
+       write(*,*) 'V1:',V1
+       write(*,*) 'V2:'
+       do i=1,nd+1
+          write(*,'(3ES24.15)') V2(i,:)
+       end do
+       contract=dot_product(cvec,matmul(V0,cvec))
+       write(*,*) 'c^H V0 c:',contract
+       write(*,*) 'max V0 asymmetry:', &
+          maxval(abs(V0-transpose(V0)))
+       write(*,*) 'max V2 asymmetry:', &
+          maxval(abs(V2-transpose(V2)))
+       write(*,*) 'max cubic V0 residual:', &
+          maxval(abs(V0-V0zero-oldrho*Nsq*Y0*X3))
+       write(*,*) 'cubic V1 residual:', &
+          V1(1)-V1zero(1)-3.d0*oldrho*Nsq*Y0* &
+          dreal(dot_product(cvec,matmul(X2,cvec)))
+       write(*,*) 'cubic V2 residual:', &
+          V2(1,1)-V2zero(1,1)-6.d0*oldrho*Nsq*Y0* &
+          dreal(dot_product(cvec,matmul(X1,cvec)))
+       write(*,*) 'other cubic V1 residual:', &
+          maxval(abs(V1(2:)-V1zero(2:)))
+       write(*,*) 'other cubic V2 residual:', &
+          maxval(abs(V2(2:,:)-V2zero(2:,:)))
+
       end subroutine
 
       end module

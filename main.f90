@@ -62,6 +62,7 @@
 
       write(*,*) "Eta:   ", eta_const
       write(*,*) "Sigma: ", sigma_const
+      write(*,*) "Rho:   ", rho_const
       write(*,*) "Gamma: ", gamma_const
       write(*,*) "Kappa: ", kappa_const
       write(*,*) "Bath:  ", bath_const
@@ -128,6 +129,10 @@
         write(*,*) qeq(i), peq(i)
       end do
 
+!.....Gauss-Hermite Quadrature Setup....................................
+
+      call gauss_hermite(ngh,gh_nodes,gh_weights)
+
 !.....Basis Projection..................................................
 
       ! Boring defaults
@@ -173,6 +178,7 @@
       write(*,*) "Basis dimension: ", nh
       write(*,*) "Bath dimension: ", nv
       write(*,*) "Grid from: ",lwb," to ",hgb," with ",gstep," steps"
+      write(*,*) "Using :", ngh, " GH nodes"
       write(*,*) "+---------------------------------------------------+"
 
 !.....Print initial wavefunctions
@@ -207,6 +213,18 @@
 !      call check_KSnum(nv)
 !.....Check projection..................................................
 !      call check_projection(nv,qeq,peq,ceq,Bcmplx)
+!.....Check nodes.......................................................
+!      call check_gauss_hermite 
+!.....Check GH integral.................................................
+!      call check_XnMat_GH() 
+!.....Check Sb coefficients.............................................
+!      call check_Sb_coefficients()
+!.....Check real GH for TauMat..........................................
+!      call check_TauMat_GH()
+!.....Check optimized PMat..............................................
+!      call check_PMat()
+!.....Check cubic effective potential...................................
+!      call check_effective_potential()
 !.....Evolution.........................................................
 !      stop
 
