@@ -1837,4 +1837,103 @@
 
       end subroutine
 
+!.....CHECK GAUSSIAN PROJECTION........................................
+      subroutine check_gaussian_projection()
+      ! Checks Gaussian projection coefficients against Maple
+
+      complex*16, dimension(nh) :: v
+      real*8 :: q1,p1,b1,q2,p2,b2,proj
+      integer :: i
+
+      ! --- Test I: equal widths and zero momenta
+      q1 = -5.d0
+      p1 = 0.d0
+      b1 = 1.d0
+
+      q2 = 0.d0
+      p2 = 0.d0
+      b2 = 1.d0
+
+      call gau_proj(q1,p1,b1,q2,p2,b2,v)
+
+      proj = dreal(dot_product(v,v))
+
+      write(*,*) 'TEST I: EQUAL WIDTHS'
+      do i=1,nh
+         write(*,'(i3,2es25.16)') i,dreal(v(i)),aimag(v(i))
+      end do
+      write(*,'(a,es25.16)') 'Projection overlap: ',proj
+
+      ! --- Test II: unequal widths and nonzero momenta
+      q1 = -2.d0
+      p1 = 0.3d0
+      b1 = 1.2d0
+
+      q2 = 0.5d0
+      p2 = -0.2d0
+      b2 = 0.7d0
+
+      call gau_proj(q1,p1,b1,q2,p2,b2,v)
+
+      proj = dreal(dot_product(v,v))
+
+      write(*,*) 'TEST II: GENERAL GAUSSIANS'
+      do i=1,nh
+         write(*,'(i3,2es25.16)') i,dreal(v(i)),aimag(v(i))
+      end do
+      write(*,'(a,es25.16)') 'Projection overlap: ',proj
+
+      end subroutine check_gaussian_projection
+
+!.....CHECK WIDTH OPTIMIZATION........................................
+      subroutine check_opt_width()
+      ! Checks stationary Gauss-Hermite basis width optimization
+
+      real*8 :: q1,p1,b1,q2,p2,b2,proj
+
+      ! --- Test I: displaced Gaussian
+      q1 = -5.d0
+      p1 = 0.d0
+      b1 = 1.d0
+
+      q2 = 0.d0
+      p2 = 0.d0
+
+      call opt_width(q1,p1,b1,q2,p2,b2,proj)
+
+      write(*,*) 'TEST I: DISPLACED GAUSSIAN'
+      write(*,*) 'Number of basis functions: ',nh
+      write(*,'(a,es25.16)') 'Optimized width:    ',b2
+      write(*,'(a,es25.16)') 'Projection overlap: ',proj
+
+      ! --- Test II: general Gaussian parameters
+      q1 = -2.d0
+      p1 = 0.3d0
+      b1 = 1.2d0
+
+      q2 = 0.5d0
+      p2 = -0.2d0
+
+      call opt_width(q1,p1,b1,q2,p2,b2,proj)
+
+      write(*,*) 'TEST II: GENERAL GAUSSIANS'
+      write(*,'(a,es25.16)') 'Optimized width:    ',b2
+      write(*,'(a,es25.16)') 'Projection overlap: ',proj
+
+      ! --- Test III: scaled Takada coordinates
+      q1 = -1.d0
+      p1 = 0.d0
+      b1 = 25.d0
+
+      q2 = 0.d0
+      p2 = 0.d0
+
+      call opt_width(q1,p1,b1,q2,p2,b2,proj)
+
+      write(*,*) 'TEST III: SCALED COORDINATES'
+      write(*,'(a,es25.16)') 'Optimized width:    ',b2
+      write(*,'(a,es25.16)') 'Projection overlap: ',proj
+
+      end subroutine check_opt_width
+
       end module

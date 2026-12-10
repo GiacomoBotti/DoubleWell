@@ -18,7 +18,7 @@
       implicit none
 
       integer :: i,j,coalson,scaling,frozen,stationary
-      real*8 :: t0,t1
+      real*8 :: t0,t1,bopt,proj
       real*8,dimension(nv+1) :: masses !masses vector
       real*8,dimension(nv+1) :: q0 !inital centers vector
       real*8,dimension(nv+1) :: p0 !initial momenta vector
@@ -135,15 +135,41 @@
 
 !.....Basis Projection..................................................
 
-      ! Boring defaults
-      q0(:) = qeq(:) 
+      ! --- Initialize default parameters
+      q0(:) = qeq(:)
       p0(:) = peq(:)
       Bcmplx(:,:) = Beq(:,:)
-      c0(:) = ceq(:) ! safeguard
+      c0(:) = ceq(:)
+
+      ! --- Mark active-coordinate width as unspecified
+      Bcmplx(1,1) = (-1.d0,0.d0)
 
       read(2222,nml=initial)
 
-      c0 = c_update(nv,q0,p0,qeq,peq,ceq,Bcmplx,Beq) 
+      ! --- Optimize unspecified active-coordinate width
+      if(dreal(Bcmplx(1,1)).lt.0.d0) then
+
+         if(scaling.eq.1.or.stationary.eq.1) then
+
+            call opt_width(qeq(1),peq(1),dreal(Beq(1,1)), &
+                           q0(1),p0(1),bopt,proj)
+
+            Bcmplx(1,1) = bopt
+
+      write(*,*) "+---------------------------------------------------+"
+            write(*,*) "Automatic basis width optimization"
+            write(*,*) "Reference width:    ",dreal(Beq(1,1))
+            write(*,*) "Optimized width:    ",bopt
+            write(*,*) "Predicted overlap:  ",proj
+
+         else
+            Bcmplx(1,1) = Beq(1,1)
+         end if
+
+      end if
+
+      ! --- Project reference wavepacket onto initial basis
+      c0 = c_update(nv,q0,p0,qeq,peq,ceq,Bcmplx,Beq)
     
       write(*,*) "+---------------------------------------------------+"
       write(*,*) "Projected coefficients"
@@ -225,6 +251,10 @@
 !      call check_PMat()
 !.....Check cubic effective potential...................................
 !      call check_effective_potential()
+!.....Check gaussian projection.........................................
+      call check_gaussian_projection()
+!.....Check width optimization..........................................
+      call check_opt_width()
 !.....Evolution.........................................................
 !      stop
 

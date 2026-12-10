@@ -37,7 +37,7 @@
 
        n = nd
        lwork = 3*nd-1
-       Tmat = real(Amat)
+       Tmat = Amat
 
        call DSYEV('V','L',nd,Tmat,nd,eigenvalues,work,lwork,info) 
 
