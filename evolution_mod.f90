@@ -169,7 +169,7 @@
        Prob = int_PMat(nd,qtotj(1),Bcmplxj)
        Pc = matmul(Prob,cj)
        cPc = dot_product(cj,Pc)
-       write(328,*) 0.d0, cPc/dsqrt(N) 
+       write(328,*) 0.d0, cPc/dsqrt(N), 1-cPc/dsqrt(N) 
 
        qeqX(:) = qeq(:)
        !qeqX(1) = -qeq(1)
@@ -320,7 +320,7 @@
       write(327,*) time,real(cTau0c),aimag(cTau0c),&
                    real(cTau0c*conjg(cTau0c))/N,&
                    dsqrt(real(cTau0c*conjg(cTau0c))/N)
-      write(328,*) time, cPc/dsqrt(N) 
+      write(328,*) time, cPc/dsqrt(N), 1.d0 - cPC/dsqrt(N) 
       write(329,*) time, real(cTauXc),aimag(cTauXc),&
                    real(cTauXc*conjg(cTauXc))/N,&
                    dsqrt(real(cTauXc*conjg(cTauXc)))
