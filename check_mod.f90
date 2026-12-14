@@ -1936,4 +1936,309 @@
 
       end subroutine check_opt_width
 
+!.....CHECK SMC POTENTIAL..............................................
+      subroutine check_smc_V0()
+      ! Checks the potential-energy matrix for symmetric mode coupling
+
+      real*8, dimension(nv+1) :: qtot
+      real*8, dimension(nv+1,nv+1) :: Bmat
+      real*8, dimension(nv,nv) :: Amat,LambdaMat,Tmat
+      real*8, dimension(nv) :: avec
+      complex*16, dimension(nh) :: cvec
+
+      real*8, dimension(nh,nh) :: X0,X1,X2,X3,X4,V0mat
+      real*8, dimension(nh,nh) :: Vrefmat
+      real*8, dimension(nh,nh) :: S00M
+      real*8, dimension(nv+1) :: V1vec,V1nosmc,V1smc
+      real*8, dimension(nv+1,nv+1) :: V2mat,V2nosmc,V2smc
+      real*8 :: Nsq,Norm
+      real*8 :: a,q,Y0,V0,Vref,Err
+      integer :: i
+
+      ! --- SMC potential parameters
+      eta_const = 6.25d0
+      sigma_const = -0.5d0
+      rho_const = 0.d0
+      gamma_const = 0.d0
+      delta_const = 0.05d0
+      kappa_const(:) = 0.25d0
+      bath_const(:) = 0.d0
+
+      call matrix_pot()
+
+      ! --- Reference Gaussian parameters
+      qtot(1) = -5.d0
+      qtot(2) = -5.d0
+
+      Bmat(:,:) = 0.d0
+      Bmat(1,1) = sqrt(2.d0)
+      Bmat(2,2) = 0.5d0
+      Bmat(1,2) = -0.2d0
+      Bmat(2,1) = -0.2d0
+
+      cvec(:) = (0.d0,0.d0)
+      cvec(1) = (0.8d0,0.d0)
+      cvec(2) = (0.6d0,0.d0)
+
+      q = qtot(1)
+
+      ! --- Compute Gaussian integrals
+      call extractA(nv,Bmat,Amat,avec,a)
+      call diagonalization(nv,Amat,LambdaMat,Tmat)
+
+      Y0 = int_Y0(nv,LambdaMat)
+
+      X0 = int_XnMat(nv,0,a,avec,Amat,q)
+      X1 = int_XnMat(nv,1,a,avec,Amat,q)
+      X2 = int_XnMat(nv,2,a,avec,Amat,q)
+      X3 = int_XnMat(nv,3,a,avec,Amat,q)
+      X4 = int_XnMat(nv,4,a,avec,Amat,q)
+
+      ! --- Compute wavefunction norm
+      Nsq = fun_Nsq(nv+1,Bmat)
+      S00M = Nsq*Y0*X0
+
+      Norm = dreal(dot_product(cvec,matmul(S00M,cvec)))
+
+      ! --- Compute normalized potential energy
+      V0mat = fun_V0(nv,qtot,cvec,Bmat,Y0,X4,X3,X2,X1,X0)
+      V0 = dreal(dot_product(cvec,matmul(V0mat,cvec)))/Norm
+
+      ! --- Maple reference
+      Vref = -2.5724835642504376d0
+      Err = abs(V0-Vref)
+
+      write(*,'(a,es25.16)') 'Wavefunction norm: ',Norm
+
+      write(*,*) 'CHECK SMC POTENTIAL'
+      write(*,'(a,es25.16)') 'Potential energy: ',V0
+      write(*,'(a,es25.16)') 'Maple reference:  ',Vref
+      write(*,'(a,es25.16)') 'Absolute error:   ',Err
+
+      ! --- Check matrix symmetry
+      write(*,'(a,es25.16)') 'Symmetry error:   ', &
+                            maxval(abs(V0mat-transpose(V0mat)))
+
+      ! --- Print potential-energy matrix
+      write(*,*) 'Potential-energy matrix:'
+      do i=1,nh
+         write(*,'(*(es24.15))') V0mat(i,:)
+      end do
+
+      ! --- Isolate SMC contribution
+      delta_const = 0.d0
+
+      Vrefmat = fun_V0(nv,qtot,cvec,Bmat,Y0,X4,X3,X2,X1,X0)
+
+      write(*,*) 'SMC contribution:'
+      do i=1,nh
+         write(*,'(*(es24.15))') V0mat(i,:)-Vrefmat(i,:)
+      end do
+
+      delta_const = 0.05d0
+
+      ! --- Compute normalized effective gradient
+      V1vec = fun_V1(nv,qtot,cvec,Bmat,Y0,X3,X2,X1,X0)/Norm
+
+      write(*,*)
+      write(*,*) 'CHECK SMC EFFECTIVE GRADIENT'
+
+      do i=1,nv+1
+         write(*,'(a,i3,es25.16)') 'V1: ',i,V1vec(i)
+      end do
+
+      ! --- Compute effective gradient without SMC
+      delta_const = 0.d0
+
+      V1nosmc = fun_V1(nv,qtot,cvec,Bmat,Y0,X3,X2,X1,X0)/Norm
+
+      ! --- Isolate SMC contribution
+      V1smc = V1vec-V1nosmc
+
+      write(*,*) 'SMC contribution to effective gradient:'
+
+      do i=1,nv+1
+         write(*,'(a,i3,es25.16)') 'V1smc: ',i,V1smc(i)
+      end do
+
+      delta_const = 0.05d0
+
+      ! --- Compute normalized effective Hessian
+      V2mat = fun_V2(nv,qtot,cvec,Bmat,Y0,X2,X1,X0)/Norm
+
+      write(*,*)
+      write(*,*) 'CHECK SMC EFFECTIVE HESSIAN'
+
+      do i=1,nv+1
+         write(*,'(*(es25.16))') V2mat(i,:)
+      end do
+
+      write(*,'(a,es25.16)') 'Symmetry error: ', &
+                            maxval(abs(V2mat-transpose(V2mat)))
+
+      ! --- Compute effective Hessian without SMC
+      delta_const = 0.d0
+
+      V2nosmc = fun_V2(nv,qtot,cvec,Bmat,Y0,X2,X1,X0)/Norm
+
+      ! --- Isolate SMC contribution
+      V2smc = V2mat-V2nosmc
+
+      write(*,*) 'SMC contribution to effective Hessian:'
+
+      do i=1,nv+1
+         write(*,'(*(es25.16))') V2smc(i,:)
+      end do
+
+      delta_const = 0.05d0
+
+      end subroutine check_smc_V0
+
+!.....CHECK HAMILTONIAN SPECTRUM.......................................
+      subroutine check_spectrum()
+      ! Compares the ASMC and SMC Hamiltonian spectra
+
+      real*8 :: a,q,Nsq,Y0,E0,Mx,Mx2
+      real*8 :: h,Emax
+      real*8, dimension(nv) :: avec,My
+      real*8, dimension(nv+1) :: qtot,ptot
+      real*8, dimension(nv,nv) :: Amat,LambdaMat,Tmat
+      real*8, dimension(nv+1,nv+1) :: Bmat
+      real*8, dimension(nh) :: eigenv
+      real*8, dimension(3*nh-1) :: rwork
+
+      complex*16, dimension(nh) :: cvec
+      complex*16, dimension(nv+1,nv+1) :: Bcmplx
+      complex*16, dimension(nh,nh) :: S00M,H00M
+      complex*16, dimension(nh,nh) :: Z,S
+      complex*16, dimension(2*nh-1) :: lapwork
+
+      integer :: i,ipot
+      integer*8 :: info,lwork
+
+      external ZHEGV
+
+      ! --- Timestep
+      h = 0.025d0
+
+      write(*,*) 'CHECK HAMILTONIAN SPECTRUM'
+      write(*,*) 'Number of basis functions: ',nh
+
+      do ipot=1,2
+
+         ! --- Common initial parameters
+         qtot(:) = 0.d0
+         ptot(:) = 0.d0
+         Bmat(:,:) = 0.d0
+         cvec(:) = (0.d0,0.d0)
+
+         qtot(1) = -5.d0
+         cvec(1) = (1.d0,0.d0)
+
+         rho_const = 0.d0
+         bath_const(:) = 0.d0
+
+         write(*,*)
+
+         if(ipot.eq.1) then
+
+            ! --- ASMC potential
+            write(*,*) 'ASMC POTENTIAL'
+
+            eta_const = 12.5d0
+            sigma_const = -0.49d0
+            gamma_const = -0.02d0
+            delta_const = 0.d0
+            kappa_const(:) = 0.04d0
+
+            qtot(2) = -2.5d0
+            Bmat(1,1) = sqrt(1.01d0)
+            Bmat(2,2) = 0.2d0
+
+         else
+
+            ! --- SMC potential
+            write(*,*) 'SMC POTENTIAL'
+
+            eta_const = 6.25d0
+            sigma_const = -0.5d0
+            gamma_const = 0.d0
+            delta_const = 0.05d0
+            kappa_const(:) = 0.25d0
+
+            qtot(2) = -5.d0
+            Bmat(1,1) = sqrt(2.d0)
+            Bmat(2,2) = 0.5d0
+
+         end if
+
+         call matrix_pot()
+
+         Bcmplx = Bmat
+
+         ! --- Compute overlap matrix
+         q = qtot(1)
+         Nsq = fun_Nsq(nv+1,Bmat)
+
+         call extractA(nv,Bmat,Amat,avec,a)
+         call diagonalization(nv,Amat,LambdaMat,Tmat)
+
+         Y0 = int_Y0(nv,LambdaMat)
+
+         S00M = Nsq*Y0*int_XnMat(nv,0,a,avec,Amat,q)
+
+         ! --- Compute Hamiltonian matrix
+         call energy(nv,qtot,ptot,cvec,Bcmplx,H00M,E0,Mx,Mx2,My)
+
+         ! --- Check matrix Hermiticity
+         write(*,'(a,es24.15)') 'Overlap Hermiticity error: ', &
+              maxval(abs(S00M-conjg(transpose(S00M))))
+
+         write(*,'(a,es24.15)') 'Hamiltonian Hermiticity error: ', &
+              maxval(abs(H00M-conjg(transpose(H00M))))
+
+         ! --- Copy matrices for LAPACK
+         Z = H00M
+         S = S00M
+
+         lwork = 2*nh-1
+
+         ! --- Generalized eigenvalue problem
+         call ZHEGV(1,'N','U',nh,Z,nh,S,nh,eigenv, &
+                    lapwork,lwork,rwork,info)
+
+         if(info.ne.0) then
+            write(*,*) 'ZHEGV failed: ',info
+            stop
+         end if
+
+         ! --- Print eigenvalues
+         write(*,*) 'Hamiltonian eigenvalues:'
+
+         do i=1,nh
+            write(*,'(i4,es24.15)') i,eigenv(i)
+         end do
+
+         ! --- Compute leapfrog stability limit
+         Emax = maxval(abs(eigenv))
+
+         write(*,*)
+         write(*,'(a,es24.15)') 'Initial energy:     ',E0
+         write(*,'(a,es24.15)') 'Minimum eigenvalue: ',minval(eigenv)
+         write(*,'(a,es24.15)') 'Maximum eigenvalue: ',maxval(eigenv)
+         write(*,'(a,es24.15)') 'Spectral radius:    ',Emax
+         write(*,'(a,es24.15)') 'Timestep:           ',h
+         write(*,'(a,es24.15)') 'Stability factor:   ',h*Emax
+         write(*,'(a,es24.15)') 'Critical timestep:  ',1.d0/Emax
+
+         if(h*Emax.lt.1.d0) then
+            write(*,*) 'Stationary leapfrog: STABLE'
+         else
+            write(*,*) 'Stationary leapfrog: UNSTABLE'
+         end if
+
+      end do
+
+      end subroutine check_spectrum
+
       end module

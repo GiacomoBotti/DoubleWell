@@ -280,8 +280,11 @@
 !             &Bold,Bcmplxj,Bcmplxi,cold,ci) 
 !          cj=c_update_full2(nd,h,qold,qtotj,qtoti,pold,ptotj,ptoti,&
 !             &Bold,Bcmplxj,Bcmplxi,cold,ci) 
+
            call pece_coef(nd,h,cj,qtotj,ptotj,Bcmplxj,qtoti,ptoti,&
                 &Bcmplxi,ci)
+!           call pece_cn1(nd,h,cj,qtotj,ptotj,Bcmplxj)
+!           call pece_cn2(nd,h,cj,qtotj,ptotj,Bcmplxj)
 ! TEST TEST TEST TEST TEST
           !cj(1) = cj(1) + sum(cj(4:nh))
           !cj(6:nh) = 0.d0

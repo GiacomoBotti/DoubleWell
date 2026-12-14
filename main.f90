@@ -64,6 +64,7 @@
       write(*,*) "Sigma: ", sigma_const
       write(*,*) "Rho:   ", rho_const
       write(*,*) "Gamma: ", gamma_const
+      write(*,*) "Delta: ", delta_const
       write(*,*) "Kappa: ", kappa_const
       write(*,*) "Bath:  ", bath_const
 
@@ -149,7 +150,8 @@
       ! --- Optimize unspecified active-coordinate width
       if(dreal(Bcmplx(1,1)).lt.0.d0) then
 
-         if(scaling.eq.1.or.stationary.eq.1) then
+         if((scaling.eq.1.or.stationary.eq.1).and. &
+            (q0(1).ne.qeq(1).or.p0(1).ne.peq(1))) then
 
             call opt_width(qeq(1),peq(1),dreal(Beq(1,1)), &
                            q0(1),p0(1),bopt,proj)
@@ -170,6 +172,10 @@
 
       ! --- Project reference wavepacket onto initial basis
       c0 = c_update(nv,q0,p0,qeq,peq,ceq,Bcmplx,Beq)
+
+      ! --- Print projected input
+
+      call print_projected(nv+1,nh,q0,p0,c0,Bcmplx)
     
       write(*,*) "+---------------------------------------------------+"
       write(*,*) "Projected coefficients"
@@ -252,9 +258,13 @@
 !.....Check cubic effective potential...................................
 !      call check_effective_potential()
 !.....Check gaussian projection.........................................
-      call check_gaussian_projection()
+!      call check_gaussian_projection()
 !.....Check width optimization..........................................
-      call check_opt_width()
+!      call check_opt_width()
+!.....Check symmetric coupling potential
+!      call check_smc_V0()
+!.....Check leapfrog evolution stability................................
+!      call check_spectrum()
 !.....Evolution.........................................................
 !      stop
 

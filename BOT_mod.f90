@@ -22,7 +22,7 @@
 
        private
        public ::c_static,c_update,c_update_fb,c_update_fbs,c_update_full
-       public :: pece_coef,c_update_full2
+       public :: pece_coef,pece_cn1,pece_cn2,c_update_full2
 
        contains
 
@@ -826,10 +826,15 @@
 !          write(2345,*) k, ck
 !          write(2345,*) k, ci
 !          write(2345,*) k, abs(sum(dreal(ck-ci)))
-          error = abs(sum(kq(:,4)-kq(:,3))) &
-                & + abs(sum(kp(:,4)-kp(:,3))) &
-                & + abs(sum(kb(:,:,4)-kb(:,:,3))) &
-                & + abs(sum(dreal(ck-ci)))
+          !error = abs(sum(kq(:,4)-kq(:,3))) &
+          !      & + abs(sum(kp(:,4)-kp(:,3))) &
+          !      & + abs(sum(kb(:,:,4)-kb(:,:,3))) &
+          !      & + abs(sum(dreal(ck-ci)))
+
+          error = maxval(abs(kq(:,4)-kq(:,3))) &
+                & + maxval(abs(kp(:,4)-kp(:,3))) &
+                & + maxval(abs(kb(:,:,4)-kb(:,:,3))) &
+                & + maxval(abs(ck-ci))
 
           if(error.le.thr) then
 !             write(2345,*) "I exit at ", k
@@ -855,5 +860,360 @@
        cj=ci
 
       end subroutine 
+
+!.....PECE WITH CRANK-NICOLSON COEFFICIENT PROPAGATION..................
+      subroutine pece_cn1(nd,h,cj,qj,pj,Bj)
+      ! Propagates the Gaussian parameters and coefficients with CN-I
+
+      ! nd: bath dimension
+      ! h: integration timestep
+      ! cj: Hermite coefficients
+      ! qj: Gaussian center
+      ! pj: Gaussian momentum
+      ! Bj: Gaussian width matrix
+
+       integer, intent(in) :: nd
+       real*8, intent(in) :: h
+       complex*16, dimension(nh), intent(inout) :: cj
+       real*8, dimension(nd+1), intent(inout) :: qj,pj
+       complex*16, dimension(nd+1,nd+1), intent(inout) :: Bj
+
+       integer :: k
+       integer, parameter :: maxcycle = 10
+       real*8, parameter :: thr = 1.d-10
+       real*8 :: error
+
+       real*8, dimension(nd+1) :: qi,ppi
+       complex*16, dimension(nd+1,nd+1) :: Bi
+
+       real*8, dimension(nd+1,4) :: kq,kp
+       complex*16, dimension(nd+1,nd+1,4) :: kb
+
+       real*8 :: a,q,Nsq,Y0
+       real*8, dimension(nd) :: avec
+       real*8, dimension(nd,nd) :: Amat,LambdaMat,Tmat
+       real*8, dimension(nd+1,nd+1) :: Bmat
+
+       complex*16, dimension(nh) :: csupp,ci,ck
+       complex*16, dimension(nh,nh) :: S00M,St,X0Mat,H00M
+       complex*16, dimension(nh,nh) :: prod1,prod2
+
+       real*8 :: E0,Mx,Mx2
+       real*8, dimension(nd) :: My
+
+       ! --- Initial overlap matrix
+       q = qj(1)
+       Bmat = dreal(Bj)
+
+       Nsq = fun_Nsq(nd+1,Bmat)
+       call extractA(nd,Bmat,Amat,avec,a)
+       call diagonalization(nd,Amat,LambdaMat,Tmat)
+
+       Y0 = int_Y0(nd,LambdaMat)
+       X0Mat = int_XnMat(nd,0,a,avec,Amat,q)
+
+       S00M = X0Mat*Y0*Nsq
+
+       ! --- Initial Hamiltonian matrix
+       call energy(nd,qj,pj,cj,Bj,H00M,E0,Mx,Mx2,My)
+
+       ! --- Initial Gaussian derivatives
+       call KarplusTimeDer(nd,cj,qj,pj,Bj, &
+            kq(:,1),kp(:,1),kb(:,:,1))
+
+       ! --- Predictor
+       qi = qj + h*kq(:,1)
+       ppi = pj + h*kp(:,1)
+       Bi = Bj + h*kb(:,:,1)
+
+       kq(:,4) = kq(:,1)
+       kp(:,4) = kp(:,1)
+       kb(:,:,4) = kb(:,:,1)
+
+       ! --- Coefficient predictor
+       St = int_TauMat(nd,qj,qi,pj,ppi,Bj,Bi)
+
+       prod1 = S00M + St + h*iu*H00M
+       prod2 = 3.d0*S00M - St - h*iu*H00M
+
+       csupp = matmul(prod2,cj)
+       ci = linsys(nh,prod1,csupp)
+
+       ck = ci
+
+       ! --- Self-consistent corrector-evaluator cycle
+       do k=1,maxcycle
+
+          call KarplusTimeDer(nd,ci,qi,ppi,Bi, &
+               kq(:,2),kp(:,2),kb(:,:,2))
+
+          ! --- Corrector
+          qi = qj + 0.5d0*h*(kq(:,1)+kq(:,2))
+          ppi = pj + 0.5d0*h*(kp(:,1)+kp(:,2))
+          Bi = Bj + 0.5d0*h*(kb(:,:,1)+kb(:,:,2))
+
+          ! --- Coefficient corrector
+          St = int_TauMat(nd,qj,qi,pj,ppi,Bj,Bi)
+
+          prod1 = S00M + St + h*iu*H00M
+          prod2 = 3.d0*S00M - St - h*iu*H00M
+
+          csupp = matmul(prod2,cj)
+          ci = linsys(nh,prod1,csupp)
+
+          call KarplusTimeDer(nd,ci,qi,ppi,Bi, &
+               kq(:,3),kp(:,3),kb(:,:,3))
+
+          ! --- Evaluator
+          qi = qj + 0.5d0*h*(kq(:,1)+kq(:,3))
+          ppi = pj + 0.5d0*h*(kp(:,1)+kp(:,3))
+          Bi = Bj + 0.5d0*h*(kb(:,:,1)+kb(:,:,3))
+
+          ! --- Coefficient evaluator
+          St = int_TauMat(nd,qj,qi,pj,ppi,Bj,Bi)
+
+          prod1 = S00M + St + h*iu*H00M
+          prod2 = 3.d0*S00M - St - h*iu*H00M
+
+          csupp = matmul(prod2,cj)
+          ci = linsys(nh,prod1,csupp)
+
+          ! --- Convergence check
+          error = maxval(abs(kq(:,4)-kq(:,3))) &
+                + maxval(abs(kp(:,4)-kp(:,3))) &
+                + maxval(abs(kb(:,:,4)-kb(:,:,3))) &
+                + maxval(abs(ck-ci))
+
+          if(error.le.thr) exit
+
+          kq(:,4) = kq(:,3)
+          kp(:,4) = kp(:,3)
+          kb(:,:,4) = kb(:,:,3)
+
+          ck = ci
+
+       end do
+
+       ! --- Update wavepacket
+       qj = qi
+       pj = ppi
+       Bj = Bi
+       cj = ci
+
+      end subroutine pece_cn1
+
+!.....PECE WITH CRANK-NICOLSON COEFFICIENT PROPAGATION..................
+      subroutine pece_cn2(nd,h,cj,qj,pj,Bj)
+      ! Propagates the Gaussian parameters and coefficients with CN-II
+
+      ! nd: bath dimension
+      ! h: integration timestep
+      ! cj: Hermite coefficients
+      ! qj: Gaussian center
+      ! pj: Gaussian momentum
+      ! Bj: Gaussian width matrix
+
+       integer, intent(in) :: nd
+       real*8, intent(in) :: h
+       complex*16, dimension(nh), intent(inout) :: cj
+       real*8, dimension(nd+1), intent(inout) :: qj,pj
+       complex*16, dimension(nd+1,nd+1), intent(inout) :: Bj
+
+       integer :: k
+       integer, parameter :: maxcycle = 10
+       real*8, parameter :: thr = 1.d-10
+       real*8 :: error
+
+       real*8, dimension(nd+1) :: qi,ppi
+       complex*16, dimension(nd+1,nd+1) :: Bi
+
+       real*8, dimension(nd+1,4) :: kq,kp
+       complex*16, dimension(nd+1,nd+1,4) :: kb
+
+       real*8 :: a,q,Nsq,Y0
+       real*8, dimension(nd) :: avec
+       real*8, dimension(nd,nd) :: Amat,LambdaMat,Tmat
+       real*8, dimension(nd+1,nd+1) :: Bmat
+
+       complex*16, dimension(nh) :: csupp,ci,ck
+       complex*16, dimension(nh,nh) :: S00M,St,X0Mat,H00M
+       complex*16, dimension(nh,nh) :: Stt,Htt
+       complex*16, dimension(nh,nh) :: Sav,Hav,hTau
+       complex*16, dimension(nh,nh) :: prod1,prod2
+
+       real*8 :: E0,Mx,Mx2
+       real*8, dimension(nd) :: My
+
+       ! --- Initial overlap matrix
+       q = qj(1)
+       Bmat = dreal(Bj)
+
+       Nsq = fun_Nsq(nd+1,Bmat)
+       call extractA(nd,Bmat,Amat,avec,a)
+       call diagonalization(nd,Amat,LambdaMat,Tmat)
+
+       Y0 = int_Y0(nd,LambdaMat)
+       X0Mat = int_XnMat(nd,0,a,avec,Amat,q)
+
+       S00M = X0Mat*Y0*Nsq
+
+       ! --- Initial Hamiltonian matrix
+       call energy(nd,qj,pj,cj,Bj,H00M,E0,Mx,Mx2,My)
+
+       ! --- Initial Gaussian derivatives
+       call KarplusTimeDer(nd,cj,qj,pj,Bj, &
+            kq(:,1),kp(:,1),kb(:,:,1))
+
+       ! --- Predictor
+       qi = qj + h*kq(:,1)
+       ppi = pj + h*kp(:,1)
+       Bi = Bj + h*kb(:,:,1)
+
+       kq(:,4) = kq(:,1)
+       kp(:,4) = kp(:,1)
+       kb(:,:,4) = kb(:,:,1)
+
+       ! --- Compute endpoint overlap matrix
+       q = qi(1)
+       Bmat = dreal(Bi)
+
+       Nsq = fun_Nsq(nd+1,Bmat)
+       call extractA(nd,Bmat,Amat,avec,a)
+       call diagonalization(nd,Amat,LambdaMat,Tmat)
+
+       Y0 = int_Y0(nd,LambdaMat)
+       X0Mat = int_XnMat(nd,0,a,avec,Amat,q)
+
+       Stt = Nsq*Y0*X0Mat
+
+       ! --- Compute endpoint Hamiltonian matrix
+       call energy(nd,qi,ppi,cj,Bi,Htt,E0,Mx,Mx2,My)
+
+       ! --- Compute cross-overlap matrix
+       St = int_TauMat(nd,qj,qi,pj,ppi,Bj,Bi)
+
+       ! --- Symmetric endpoint approximation
+       Sav = 0.5d0*(S00M+Stt)
+       Hav = 0.5d0*(H00M+Htt)
+
+       hTau = 0.5d0*(St-S00M+Stt-conjg(transpose(St)))
+
+       ! --- Crank-Nicolson propagation
+       prod1 = Sav+0.5d0*(h*iu*Hav+hTau)
+       prod2 = Sav-0.5d0*(h*iu*Hav+hTau)
+
+       csupp = matmul(prod2,cj)
+       ci = linsys(nh,prod1,csupp)
+
+       ck = ci
+
+       ! --- Self-consistent corrector-evaluator cycle
+       do k=1,maxcycle
+
+          call KarplusTimeDer(nd,ci,qi,ppi,Bi, &
+               kq(:,2),kp(:,2),kb(:,:,2))
+
+          ! --- Corrector
+          qi = qj + 0.5d0*h*(kq(:,1)+kq(:,2))
+          ppi = pj + 0.5d0*h*(kp(:,1)+kp(:,2))
+          Bi = Bj + 0.5d0*h*(kb(:,:,1)+kb(:,:,2))
+
+          ! --- Compute endpoint overlap matrix
+          q = qi(1)
+          Bmat = dreal(Bi)
+
+          Nsq = fun_Nsq(nd+1,Bmat)
+          call extractA(nd,Bmat,Amat,avec,a)
+          call diagonalization(nd,Amat,LambdaMat,Tmat)
+
+          Y0 = int_Y0(nd,LambdaMat)
+          X0Mat = int_XnMat(nd,0,a,avec,Amat,q)
+
+          Stt = Nsq*Y0*X0Mat
+
+          ! --- Compute endpoint Hamiltonian matrix
+          call energy(nd,qi,ppi,cj,Bi,Htt,E0,Mx,Mx2,My)
+
+          ! --- Compute cross-overlap matrix
+          St = int_TauMat(nd,qj,qi,pj,ppi,Bj,Bi)
+
+          ! --- Symmetric endpoint approximation
+          Sav = 0.5d0*(S00M+Stt)
+          Hav = 0.5d0*(H00M+Htt)
+
+          hTau = 0.5d0*(St-S00M+Stt-conjg(transpose(St)))
+
+          ! --- Crank-Nicolson propagation
+          prod1 = Sav+0.5d0*(h*iu*Hav+hTau)
+          prod2 = Sav-0.5d0*(h*iu*Hav+hTau)
+
+          csupp = matmul(prod2,cj)
+          ci = linsys(nh,prod1,csupp)
+
+
+          call KarplusTimeDer(nd,ci,qi,ppi,Bi, &
+               kq(:,3),kp(:,3),kb(:,:,3))
+
+          ! --- Evaluator
+          qi = qj + 0.5d0*h*(kq(:,1)+kq(:,3))
+          ppi = pj + 0.5d0*h*(kp(:,1)+kp(:,3))
+          Bi = Bj + 0.5d0*h*(kb(:,:,1)+kb(:,:,3))
+
+          ! --- Compute endpoint overlap matrix
+          q = qi(1)
+          Bmat = dreal(Bi)
+
+          Nsq = fun_Nsq(nd+1,Bmat)
+          call extractA(nd,Bmat,Amat,avec,a)
+          call diagonalization(nd,Amat,LambdaMat,Tmat)
+
+          Y0 = int_Y0(nd,LambdaMat)
+          X0Mat = int_XnMat(nd,0,a,avec,Amat,q)
+
+          Stt = Nsq*Y0*X0Mat
+
+          ! --- Compute endpoint Hamiltonian matrix
+          call energy(nd,qi,ppi,cj,Bi,Htt,E0,Mx,Mx2,My)
+
+          ! --- Compute cross-overlap matrix
+          St = int_TauMat(nd,qj,qi,pj,ppi,Bj,Bi)
+
+          ! --- Symmetric endpoint approximation
+          Sav = 0.5d0*(S00M+Stt)
+          Hav = 0.5d0*(H00M+Htt)
+
+          hTau = 0.5d0*(St-S00M+Stt-conjg(transpose(St)))
+
+          ! --- Crank-Nicolson propagation
+          prod1 = Sav+0.5d0*(h*iu*Hav+hTau)
+          prod2 = Sav-0.5d0*(h*iu*Hav+hTau)
+
+          csupp = matmul(prod2,cj)
+          ci = linsys(nh,prod1,csupp)
+
+
+          ! --- Convergence check
+          error = maxval(abs(kq(:,4)-kq(:,3))) &
+                + maxval(abs(kp(:,4)-kp(:,3))) &
+                + maxval(abs(kb(:,:,4)-kb(:,:,3))) &
+                + maxval(abs(ck-ci))
+
+          if(error.le.thr) exit
+
+          kq(:,4) = kq(:,3)
+          kp(:,4) = kp(:,3)
+          kb(:,:,4) = kb(:,:,3)
+
+          ck = ci
+
+       end do
+
+       ! --- Update wavepacket
+       qj = qi
+       pj = ppi
+       Bj = Bi
+       cj = ci
+
+      end subroutine pece_cn2
 
       end module

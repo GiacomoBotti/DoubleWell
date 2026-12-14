@@ -10,13 +10,15 @@
       ! Bath potential matrix dimensions
       integer,parameter,public :: nv = 1 
       !Number of Hermite polynomials
-      integer,parameter,public :: nh = 15
+      integer,parameter,public :: nh = 13
       !Maximum order of x for the Hermite pol. in database
       integer, parameter, public :: max_x = nh+1  
       !Maximum order of y momenta
       integer, parameter, public :: maxorder = 8
-      ! Gamma: coupling constant
+      ! Gamma: linear coupling constant
       real*8, public  :: gamma_const = 0.5d0
+      ! Delta: quadratic coupling constant
+      real*8, public :: delta_const = 0.05d0
       ! Bath: bath coupling constant
       ! Must be nv-dimensional otherwise nv =1 breaks 
       real*8, dimension(nv), public  :: bath_const  
@@ -39,7 +41,7 @@
       integer*8, public :: gstep=500
 
       ! Gauss-Hermite quadrature
-      integer, parameter, public :: ngh = 40
+      integer, parameter, public :: ngh = 100
       real*8, dimension(ngh), public :: gh_nodes,gh_weights
 
       contains 
@@ -51,7 +53,8 @@
       
 
       namelist /pot_param/ eta_const,sigma_const,gamma_const,&
-                           kappa_const,bath_const,rho_const
+                           kappa_const,bath_const,rho_const,&
+                           delta_const
 
        bath_const(:) = 0.1d0
        bath_const(nv) = 0.d0

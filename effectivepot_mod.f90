@@ -47,8 +47,8 @@
        real*8, dimension(maxorder,nd) :: MomMat
        real*8, dimension(nh) :: Xcvec, XYcvec, Ycvec
        real*8, dimension(nh,nh) :: X4mat,X3mat,X2mat,X1mat,X0mat
-       real*8, dimension(nh,nh) :: Xtot,XYtot,Ytot,lin,sqr
-       real*8, dimension(nh,nh) :: V0mat,Vxmat,Vxymat,Vymat 
+       real*8, dimension(nh,nh) :: Xtot,XYtot,X2Ytot,Ytot,lin,sqr
+       real*8, dimension(nh,nh) :: V0mat,Vxmat,Vxymat,Vymat,Vx2ymat 
 
 !       write(111,*) "POTENTIAL"
 
@@ -115,6 +115,7 @@
              +sigma_const*X2mat/2.d0      
 !       Xcvec=matmul(Xtot,cvec)
        XYtot=(qvec(1) +q*Aa(1))*X1mat - Aa(1)*X2mat
+       X2Ytot=(qvec(1) +q*Aa(1))*X2mat - Aa(1)*X3mat
 !       XYcvec=matmul(XYtot,cvec)
        Ytot=(0.5*Tr0+Tr1)*X0mat&
            &-2*Tr3*lin+Tr2*sqr
@@ -128,13 +129,14 @@
        Vxymat=Nsq*Y0*gamma_const*XYtot
 !       write(111,*) "Vxy: ", Vxymat(1,1)
 !       Vy=Nsq*Y0*dot_product(cvec,Ycvec)
+       Vx2ymat = Nsq*Y0*delta_const*X2Ytot
        Vymat=Nsq*Y0*Ytot
 !       write(111,*) "Vy: ", Vymat(1,1)
              
 !       Vx=0.d0
 !       Vxy=0.d0
 !       Vy=0.d0
-       V0mat = Vxmat+Vxymat+Vymat
+       V0mat = Vxmat+Vxymat+Vx2ymat+Vymat
 !       V0 = Vx+Vxy+Vy 
 !       write(1111,*) "V0", V0
         
@@ -205,13 +207,21 @@
        cX2c=dot_product(cvec,X2c)
        cX1c=dot_product(cvec,X1c)
        cX0c=dot_product(cvec,X0c)
-       dxV=(cX3c/(4.d0*eta_const)+(sigma_const-gamma_const*Aa(1))*cX1c+&
-             &gamma_const*(qvec(1)+Aa(1)*q)*cX0c+3.d0*rho_const*cX2c)&
-             &*Nsq*Y0
+       !dxV=(cX3c/(4.d0*eta_const)+(sigma_const-gamma_const*Aa(1))*cX1c+&
+       !      &gamma_const*(qvec(1)+Aa(1)*q)*cX0c+3.d0*rho_const*cX2c)&
+       !      &*Nsq*Y0
+       dxV=(cX3c/(4.d0*eta_const) &
+            +(sigma_const-gamma_const*Aa(1))*cX1c &
+            +gamma_const*(qvec(1)+Aa(1)*q)*cX0c &
+            +3.d0*rho_const*cX2c &
+            +2.d0*delta_const*((qvec(1)+Aa(1)*q)*cX1c &
+            -Aa(1)*cX2c))*Nsq*Y0
 
        V1prime=2*Nsq*Y0*(cX0c*(Vq+q*VAa)-cX1c*VAa)
 
-       dy1V=gamma_const*Nsq*Y0*cX1c + V1prime(1)
+       !dy1V=gamma_const*Nsq*Y0*cX1c + V1prime(1)
+       dy1V=Nsq*Y0*(gamma_const*cX1c+delta_const*cX2c) &
+            +V1prime(1)
 
        V1(1) = dxV
        V1(2) = dy1V
@@ -254,8 +264,11 @@
        ! Nsq
        Nsq=fun_Nsq(nd+1,Bmat)
 
-       ! Matrix work 
+       ! Matrix work
        call extractA(nd,Bmat,Amat,avec,a)
+       !call diagonalization(nd,Amat,LambdaMat,Tmat)
+       invA = invgen_real(nd,Amat)
+       Aa = matmul(invA,avec)
 
        ! Total Hermite Matrices
        X2c=matmul(X2,cvec)
@@ -265,12 +278,27 @@
        cX1c=dot_product(cvec,X1c)
        cX0c=dot_product(cvec,X0c)
 
+       !V2(:,:) = 0.d0
+
+       !V2(1,1) = Nsq*Y0*(3.d0*cX2c/(4.d0*eta_const)+sigma_const*cX0c+&
+       !          6.d0*rho_const*cX1c)
+       !V2(1,2) = gamma_const*Nsq*Y0*cX0c
+       !V2(2,1) = V2(1,2) 
+       !V2(2:nd+1,2:nd+1) = 2.d0*Nsq*Y0*cX0c*Vmat
+ 
        V2(:,:) = 0.d0
 
-       V2(1,1) = Nsq*Y0*(3.d0*cX2c/(4.d0*eta_const)+sigma_const*cX0c+&
-                 6.d0*rho_const*cX1c)
-       V2(1,2) = gamma_const*Nsq*Y0*cX0c
-       V2(2,1) = V2(1,2) 
+       V2(1,1) = Nsq*Y0*(3.d0*cX2c/(4.d0*eta_const) &
+                 +sigma_const*cX0c &
+                 +6.d0*rho_const*cX1c &
+                 +2.d0*delta_const*((qvec(1)+Aa(1)*q)*cX0c &
+                 -Aa(1)*cX1c))
+
+       V2(1,2) = Nsq*Y0*(gamma_const*cX0c &
+                 +2.d0*delta_const*cX1c)
+
+       V2(2,1) = V2(1,2)
+
        V2(2:nd+1,2:nd+1) = 2.d0*Nsq*Y0*cX0c*Vmat
 
       end function

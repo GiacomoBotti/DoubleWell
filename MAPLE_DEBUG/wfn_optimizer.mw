@@ -92,29 +92,50 @@
 <Task/>
 <Group hide-input="false" labelreference="L1" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
 <Input><Text-field prompt="&gt; " style="Maple Input" layout="Normal">restart:
+Digits:=20;
 with(LinearAlgebra):
 with(Optimization):
 
-# --- DoubleWell potential
-V := x^4/(16*eta) + sigma*x^2/2 + rho*x^3
-     + gam*x*y + kappa*y^2/2;</Text-field>
+# --- Generalized DoubleWell potential
+V := x^4/(16*eta)
+     + sigma*x^2/2
+     + rho*x^3
+     + gam*x*y
+     + delta*x^2*y
+     + kappa*y^2/2;
+</Text-field>
 </Input>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYuLUkjbWlHRiQ2JVEiVkYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSZtZnJhY0dGJDYoLUklbXN1cEdGJDYlLUYsNiVRInhGJ0YvRjItSSNtbkdGJDYkUSI0RidGOS8lMXN1cGVyc2NyaXB0c2hpZnRHUSIwRictRiM2Ji1GWTYkUSMxNkYnRjktRjY2LVExJkludmlzaWJsZVRpbWVzO0YnRjlGO0Y+RkBGQkZERkZGSC9GS1EmMC4wZW1GJy9GTkZiby1GLDYlUSYmZXRhO0YnL0YwRj1GOUY5LyUubGluZXRoaWNrbmVzc0dRIjFGJy8lK2Rlbm9tYWxpZ25HUSdjZW50ZXJGJy8lKW51bWFsaWduR0ZdcC8lKWJldmVsbGVkR0Y9LUY2Ni1RJyZwbHVzO0YnRjlGO0Y+RkBGQkZERkZGSC9GS1EsMC4yMjIyMjIyZW1GJy9GTkZmcC1GUDYoLUYjNiYtRiw2JVEoJnNpZ21hO0YnRmdvRjlGXm8tRlM2JUZVLUZZNiRRIjJGJ0Y5RmZuRjlGYXFGaG9GW3BGXnBGYHBGYnAtRiM2Ji1GLDYlUSYmcmhvO0YnRmdvRjlGXm8tRlM2JUZVLUZZNiRRIjNGJ0Y5RmZuRjlGYnAtRiM2KC1GLDYlUSRnYW1GJ0YvRjJGXm9GVUZeby1GLDYlUSJ5RidGL0YyRjlGYnAtRlA2KC1GIzYmLUYsNiVRKCZrYXBwYTtGJ0Znb0Y5Rl5vLUZTNiVGY3JGYXFGZm5GOUZhcUZob0ZbcEZecEZgcEY5">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSJWR0YoLCwqJkkieEdGKCIiJUkkZXRhR0YoISIiIyIiIiIjOyomSSZzaWdtYUdGKEY1RjAiIiMjRjVGOSomSSRyaG9HRihGNUYwIiIkRjUqKEkkZ2FtR0YoRjVGMEY1SSJ5R0YoRjVGNSomSSZrYXBwYUdGKEY1RkBGOUY6NyNGLg==</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEnRGlnaXRzRicvJSdpdGFsaWNHUSV0cnVlRicvJSxtYXRodmFyaWFudEdRJ2l0YWxpY0YnLUkjbW9HRiQ2LVEpJkFzc2lnbjtGJy9GM1Enbm9ybWFsRicvJSZmZW5jZUdRJmZhbHNlRicvJSpzZXBhcmF0b3JHRj0vJSlzdHJldGNoeUdGPS8lKnN5bW1ldHJpY0dGPS8lKGxhcmdlb3BHRj0vJS5tb3ZhYmxlbGltaXRzR0Y9LyUnYWNjZW50R0Y9LyUnbHNwYWNlR1EsMC4yNzc3Nzc4ZW1GJy8lJ3JzcGFjZUdGTC1JI21uR0YkNiRRIzIwRidGOUY5">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSdEaWdpdHNHRigiIz83I0Yu</Equation></Text-field>
+</Output>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYwLUkjbWlHRiQ2JVEiVkYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSZtZnJhY0dGJDYoLUklbXN1cEdGJDYlLUYsNiVRInhGJ0YvRjItSSNtbkdGJDYkUSI0RidGOS8lMXN1cGVyc2NyaXB0c2hpZnRHUSIwRictRiM2Ji1GWTYkUSMxNkYnRjktRjY2LVExJkludmlzaWJsZVRpbWVzO0YnRjlGO0Y+RkBGQkZERkZGSC9GS1EmMC4wZW1GJy9GTkZiby1GLDYlUSYmZXRhO0YnL0YwRj1GOUY5LyUubGluZXRoaWNrbmVzc0dRIjFGJy8lK2Rlbm9tYWxpZ25HUSdjZW50ZXJGJy8lKW51bWFsaWduR0ZdcC8lKWJldmVsbGVkR0Y9LUY2Ni1RJyZwbHVzO0YnRjlGO0Y+RkBGQkZERkZGSC9GS1EsMC4yMjIyMjIyZW1GJy9GTkZmcC1GUDYoLUYjNiYtRiw2JVEoJnNpZ21hO0YnRmdvRjlGXm8tRlM2JUZVLUZZNiRRIjJGJ0Y5RmZuRjlGYXFGaG9GW3BGXnBGYHBGYnAtRiM2Ji1GLDYlUSYmcmhvO0YnRmdvRjlGXm8tRlM2JUZVLUZZNiRRIjNGJ0Y5RmZuRjlGYnAtRiM2KC1GLDYlUSRnYW1GJ0YvRjJGXm9GVUZeby1GLDYlUSJ5RidGL0YyRjlGYnAtRiM2KC1GLDYlUSgmZGVsdGE7RidGZ29GOUZeb0ZfcUZeb0ZjckY5RmJwLUZQNigtRiM2Ji1GLDYlUSgma2FwcGE7RidGZ29GOUZeby1GUzYlRmNyRmFxRmZuRjlGYXFGaG9GW3BGXnBGYHBGOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSJWR0YoLC4qJkkieEdGKCIiJUkkZXRhR0YoISIiIyIiIiIjOyomSSZzaWdtYUdGKEY1RjAiIiMjRjVGOSomSSRyaG9HRihGNUYwIiIkRjUqKEkkZ2FtR0YoRjVGMEY1SSJ5R0YoRjVGNSooSSZkZWx0YUdGKEY1RjBGOUZARjVGNSomSSZrYXBwYUdGKEY1RkBGOUY6NyNGLg==</Equation></Text-field>
 </Output>
 </Group>
 <Group hide-input="false" labelreference="L2" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
 <Input><Text-field prompt="&gt; " style="Maple Input" layout="Normal"># --- Takada1994: Figure 7
+#params := {
+#    eta = 25/2,
+#    #sigma = -49/100,
+#    sigma = -50/100,
+#    rho = 0,
+#    #gam = -1/50,
+#    gam = 0,
+#    kappa = 1/25,
+#    delta := 1/20
+#}:
+
+# --- SMC potential parameters
 params := {
-    eta = 25/2,
-    sigma = -49/100,
+    eta = 25/4,
+    sigma = -1/2,
     rho = 0,
-    gam = -1/50,
-    kappa = 1/25
+    gam = 0,
+    kappa = 1/4,
+    delta = 1/20
 }:
 
 Vnum := subs(params, V);</Text-field>
 </Input>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYsLUkjbWlHRiQ2JVElVm51bUYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtRiM2Ji1JJm1mcmFjR0YkNigtSSNtbkdGJDYkUSIxRidGOS1GVTYkUSQyMDBGJ0Y5LyUubGluZXRoaWNrbmVzc0dGVy8lK2Rlbm9tYWxpZ25HUSdjZW50ZXJGJy8lKW51bWFsaWduR0Zpbi8lKWJldmVsbGVkR0Y9LUY2Ni1RMSZJbnZpc2libGVUaW1lcztGJ0Y5RjtGPkZARkJGREZGRkgvRktRJjAuMGVtRicvRk5GYm8tSSVtc3VwR0YkNiUtRiw2JVEieEYnRi9GMi1GVTYkUSI0RidGOS8lMXN1cGVyc2NyaXB0c2hpZnRHUSIwRidGOS1GNjYtUSgmbWludXM7RidGOUY7Rj5GQEZCRkRGRkZIL0ZLUSwwLjIyMjIyMjJlbUYnL0ZORmRwLUYjNiYtRlI2KC1GVTYkUSM0OUYnRjlGWEZlbkZnbkZqbkZcb0Zeby1GZW82JUZnby1GVTYkUSIyRidGOUZdcEY5RmBwLUYjNiYtRlI2KEZULUZVNiRRIzUwRidGOUZlbkZnbkZqbkZcb0Zeby1GIzYmRmdvRl5vLUYsNiVRInlGJ0YvRjJGOUY5LUY2Ni1RJyZwbHVzO0YnRjlGO0Y+RkBGQkZERkZGSEZjcEZlcC1GIzYmRmRxRl5vLUZlbzYlRltyRl9xRl1wRjlGOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSVWbnVtR0YoLCoqJEkieEdGKCIiJSMiIiIiJCsjKiRGMCIiIyMhI1xGNComRjBGM0kieUdGKEYzIyEiIiIjXSokRjpGNiNGM0Y9NyNGLg==</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYsLUkjbWlHRiQ2JVElVm51bUYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtRiM2Ji1JJm1mcmFjR0YkNigtSSNtbkdGJDYkUSIxRidGOS1GVTYkUSQxMDBGJ0Y5LyUubGluZXRoaWNrbmVzc0dGVy8lK2Rlbm9tYWxpZ25HUSdjZW50ZXJGJy8lKW51bWFsaWduR0Zpbi8lKWJldmVsbGVkR0Y9LUY2Ni1RMSZJbnZpc2libGVUaW1lcztGJ0Y5RjtGPkZARkJGREZGRkgvRktRJjAuMGVtRicvRk5GYm8tSSVtc3VwR0YkNiUtRiw2JVEieEYnRi9GMi1GVTYkUSI0RidGOS8lMXN1cGVyc2NyaXB0c2hpZnRHUSIwRidGOS1GNjYtUSgmbWludXM7RidGOUY7Rj5GQEZCRkRGRkZIL0ZLUSwwLjIyMjIyMjJlbUYnL0ZORmRwLUYjNiYtRlI2KEZURmpvRmVuRmduRmpuRlxvRl5vLUZlbzYlRmdvLUZVNiRRIjJGJ0Y5Rl1wRjktRjY2LVEnJnBsdXM7RidGOUY7Rj5GQEZCRkRGRkZIRmNwRmVwLUYjNiYtRlI2KEZULUZVNiRRIzIwRidGOUZlbkZnbkZqbkZcb0Zeby1GIzYmRmpwRl5vLUYsNiVRInlGJ0YvRjJGOUY5Rl9xLUYjNiYtRlI2KEZULUZVNiRRIjhGJ0Y5RmVuRmduRmpuRlxvRl5vLUZlbzYlRltyRlxxRl1wRjlGOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSVWbnVtR0YoLCoqJEkieEdGKCIiJSMiIiIiJCsiKiRGMCIiIyMhIiJGMSomRjBGNkkieUdGKEYzI0YzIiM/KiRGOkY2I0YzIiIpNyNGLg==</Equation></Text-field>
 </Output>
 </Group>
 <Group hide-input="false" labelreference="L3" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
@@ -163,7 +184,7 @@ simplify(Norma-Norm_ref)
     assuming B11&gt;0, B22&gt;0, B12::real,
              B12^2&lt;B11*B22;</Text-field>
 </Input>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEmTm9ybWFGJy8lJ2l0YWxpY0dRJXRydWVGJy8lLG1hdGh2YXJpYW50R1EnaXRhbGljRictSSNtb0dGJDYtUSkmQXNzaWduO0YnL0YzUSdub3JtYWxGJy8lJmZlbmNlR1EmZmFsc2VGJy8lKnNlcGFyYXRvckdGPS8lKXN0cmV0Y2h5R0Y9LyUqc3ltbWV0cmljR0Y9LyUobGFyZ2VvcEdGPS8lLm1vdmFibGVsaW1pdHNHRj0vJSdhY2NlbnRHRj0vJSdsc3BhY2VHUSwwLjI3Nzc3NzhlbUYnLyUncnNwYWNlR0ZMLUkmbWZyYWNHRiQ2KC1GIzYmLUYsNiVRJSZwaTtGJy9GMEY9RjktRjY2LVExJkludmlzaWJsZVRpbWVzO0YnRjlGO0Y+RkBGQkZERkZGSC9GS1EmMC4wZW1GJy9GTkZmbi1JKG1mZW5jZWRHRiQ2JC1GIzYmLUYjNigtRiw2JVEkQjIyRidGL0YyRlgtRmluNiQtRiM2Ji1JJW1zdXBHRiQ2JS1GLDYlUSNjMEYnRi9GMi1JI21uR0YkNiRRIjJGJ0Y5LyUxc3VwZXJzY3JpcHRzaGlmdEdRIjBGJy1GNjYtUScmcGx1cztGJ0Y5RjtGPkZARkJGREZGRkgvRktRLDAuMjIyMjIyMmVtRicvRk5GZ3AtRmdvNiUtRiw2JVEjYzFGJ0YvRjJGXHBGYHBGOUY5RlgtRiw2JVEkQjExRidGL0YyRjktRjY2LVEoJm1pbnVzO0YnRjlGO0Y+RkBGQkZERkZGSEZmcEZocC1GIzYmLUZnbzYlLUYsNiVRJEIxMkYnRi9GMkZccEZgcEZYRmZvRjlGOUY5RjktRmdvNiUtRmluNiQtRiM2Ji1GIzYmRl5xRlhGX29GOUZhcUZmcUY5RjktRlA2KC1GXXA2JFEiM0YnRjlGXHAvJS5saW5ldGhpY2tuZXNzR1EiMUYnLyUrZGVub21hbGlnbkdRJ2NlbnRlckYnLyUpbnVtYWxpZ25HRl1zLyUpYmV2ZWxsZWRHRjFGYHBGaHJGW3NGXnMvRmFzRj1GOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSZOb3JtYUdGKCooSSNQaUdGJiIiIiwmKiZJJEIxMUdGKEYwSSRCMjJHRihGMEYwKiRJJEIxMkdGKCIiIyEiIiMhIiRGNywmKihGNEYwLCYqJEkjYzBHRihGN0YwKiRJI2MxR0YoRjdGMEYwRjNGMEYwKiZGNkY3Rj9GN0Y4RjA3I0Yu</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEmTm9ybWFGJy8lJ2l0YWxpY0dRJXRydWVGJy8lLG1hdGh2YXJpYW50R1EnaXRhbGljRictSSNtb0dGJDYtUSkmQXNzaWduO0YnL0YzUSdub3JtYWxGJy8lJmZlbmNlR1EmZmFsc2VGJy8lKnNlcGFyYXRvckdGPS8lKXN0cmV0Y2h5R0Y9LyUqc3ltbWV0cmljR0Y9LyUobGFyZ2VvcEdGPS8lLm1vdmFibGVsaW1pdHNHRj0vJSdhY2NlbnRHRj0vJSdsc3BhY2VHUSwwLjI3Nzc3NzhlbUYnLyUncnNwYWNlR0ZMLUkmbWZyYWNHRiQ2KC1GIzYmLUYsNiVRJSZwaTtGJy9GMEY9RjktRjY2LVExJkludmlzaWJsZVRpbWVzO0YnRjlGO0Y+RkBGQkZERkZGSC9GS1EmMC4wZW1GJy9GTkZmbi1JKG1mZW5jZWRHRiQ2JC1GIzYmLUYjNigtRiw2JVEkQjIyRidGL0YyRlgtRmluNiQtRiM2Ji1JJW1zdXBHRiQ2JS1GLDYlUSNjMEYnRi9GMi1JI21uR0YkNiRRIjJGJ0Y5LyUxc3VwZXJzY3JpcHRzaGlmdEdRIjBGJy1GNjYtUScmcGx1cztGJ0Y5RjtGPkZARkJGREZGRkgvRktRLDAuMjIyMjIyMmVtRicvRk5GZ3AtRmdvNiUtRiw2JVEjYzFGJ0YvRjJGXHBGYHBGOUY5RlgtRiw2JVEkQjExRidGL0YyRjktRjY2LVEoJm1pbnVzO0YnRjlGO0Y+RkBGQkZERkZGSEZmcEZocC1GIzYmLUZnbzYlLUYsNiVRJEIxMkYnRi9GMkZccEZgcEZYRmZvRjlGOUY5RjktRmdvNiUtRmluNiQtRiM2Ji1GIzYmRl5xRlhGX29GOUZhcUZmcUY5RjktRlA2KC1GXXA2JFEiM0YnRjlGXHAvJS5saW5ldGhpY2tuZXNzR1EiMUYnLyUrZGVub21hbGlnbkdRJ2NlbnRlckYnLyUpbnVtYWxpZ25HRl1zLyUpYmV2ZWxsZWRHRjFGYHBGaHJGW3NGXnMvRmFzRj1GOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSZOb3JtYUdGKCooLCYqJkkkQjExR0YoIiIiSSRCMjJHRihGMkYyKiRJJEIxMkdGKCIiIyEiIiMhIiRGNkkjUGlHRiZGMiwmKihGM0YyLCYqJEkjYzBHRihGNkYyKiRJI2MxR0YoRjZGMkYyRjFGMkYyKiZGNUY2Rj9GNkY3RjI3I0Yu</Equation></Text-field>
 </Output>
 <Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUkjbW5HNiMvSSttb2R1bGVuYW1lRzYiSSxUeXBlc2V0dGluZ0dJKF9zeXNsaWJHRic2JFEiMEYnLyUsbWF0aHZhcmlhbnRHUSdub3JtYWxGJw==">IiIh</Equation></Text-field>
 </Output>
@@ -216,14 +237,35 @@ Vavg := simplify(Vmat/Norma)
              B12^2&lt;B11*B22:
 
 # --- Reference Gaussian parameters
+#ref := {
+#    qx = -5,
+#    qy = -5/2,
+#    B11 = sqrt(101/100),
+#    B22 = 1/5,
+#    B12 = 0,
+#    c0 = 1,
+#    c1 = 0
+#}:
+
+# --- Reference Gaussian parameters
 ref := {
     qx = -5,
-    qy = -5/2,
-    B11 = sqrt(101/100),
-    B22 = 1/5,
+    qy = -5,
+    B11 = sqrt(2),
+    B22 = 1/2,
     B12 = 0,
     c0 = 1,
     c1 = 0
+}:
+
+ref := {
+    qx = -5,
+    qy = -5,
+    B11 = sqrt(2),
+    B22 = 1/2,
+    B12 = -1/5,
+    c0 = 4/5,
+    c1 = 3/5
 }:
 
 # --- Evaluate kinetic and potential energies
@@ -233,11 +275,192 @@ Vref := evalf(subs(ref,subs(params,Vavg)));
 # --- Total reference energy
 Eref := Tref+Vref;</Text-field>
 </Input>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVElVHJlZkYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSNtbkdGJDYkUS0wLjMwMTI0Njg5MDRGJ0Y5Rjk=">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSVUcmVmR0YoJCIrLypvQywkISM1NyNGLg==</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVElVHJlZkYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSNtbkdGJDYkUTcwLjcyNzczMzEwMDk2Mjc3MzE2MzUwRidGOUY5">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSVUcmVmR0YoJCI1XWpKeGk0NUx4cyEjPzcjRi4=</Equation></Text-field>
 </Output>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVElVnJlZkYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSNtbkdGJDYkUTUmdW1pbnVzMDsyLjgyMDA0MDIzMEYnRjlGOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSVWcmVmR0YoJCErSS0vP0chIio3I0Yu</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVElVnJlZkYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSNtbkdGJDYkUT8mdW1pbnVzMDsyLjU3MjQ4MzU2NDI1MDQzNzU1MTVGJ0Y5Rjk=">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSVWcmVmR0YoJCE1OmJQL0RrTltzRCEjPjcjRi4=</Equation></Text-field>
 </Output>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVElRXJlZkYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSNtbkdGJDYkUTUmdW1pbnVzMDsyLjUxODc5MzM0MEYnRjlGOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSVFcmVmR0YoJCErU0x6PUQhIio3I0Yu</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVElRXJlZkYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSNtbkdGJDYkUT8mdW1pbnVzMDsxLjg0NDc1MDQ2MzI4NzY2NDM4ODBGJ0Y5Rjk=">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSVFcmVmR0YoJCE1ISlRa3dHai92Vz0hIz43I0Yu</Equation></Text-field>
+</Output>
+</Group>
+<Group labelreference="L26" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
+<Input><Text-field prompt="&gt; " style="Maple Input" layout="Normal"># --- Print potential parameters for SOFT
+<Font encoding="UTF-8">printf(&quot;\134nSOFT POTENTIAL PARAMETERS\134n\134n&quot;):
+</Font>
+<Font encoding="UTF-8">printf(&quot;constexpr double eta   = %.16f;\134n&quot;,evalf(subs(params,eta))):
+printf(&quot;constexpr double sigma = %.16f;\134n&quot;,evalf(subs(params,sigma))):
+printf(&quot;constexpr double rho   = %.16f;\134n&quot;,evalf(subs(params,rho))):
+printf(&quot;constexpr double gam   = %.16f;\134n&quot;,evalf(subs(params,gam))):
+printf(&quot;constexpr double delta = %.16f;\134n&quot;,evalf(subs(params,delta))):
+printf(&quot;constexpr double kappa = %.16f;\134n&quot;,evalf(subs(params,kappa))):
+</Font>
+# --- Print initial wavepacket parameters for SOFT
+<Font encoding="UTF-8">printf(&quot;\134nSOFT INITIAL WAVEPACKET\134n\134n&quot;):
+</Font>
+<Font encoding="UTF-8">printf(&quot;alfa %.16f\134n&quot;,evalf(subs(ref,B11)/2)):
+printf(&quot;beta %.16f\134n&quot;,evalf(subs(ref,B22)/2)):
+printf(&quot;q0 %.16f\134n&quot;,evalf(subs(ref,qx))):
+printf(&quot;y0 %.16f\134n&quot;,evalf(subs(ref,qy))):
+printf(&quot;px0 0\134n&quot;):
+printf(&quot;py0 0\134n&quot;):
+</Font>
+# --- Print reference energies
+<Font encoding="UTF-8">printf(&quot;\134nREFERENCE ENERGIES (a.u.)\134n\134n&quot;):
+</Font>
+<Font encoding="UTF-8">printf(&quot;Kinetic energy:   %22.16f\134n&quot;,evalf(Tref)):
+printf(&quot;Potential energy: %22.16f\134n&quot;,evalf(Vref)):
+printf(&quot;Total energy:     %22.16f\134n&quot;,evalf(Eref)):</Font></Text-field>
+</Input>
+<Output><Text-field style="Line Printed Output" layout="Line Printed Output">
+SOFT POTENTIAL PARAMETERS
+
+constexpr double eta   = 6.2500000000000000;
+constexpr double sigma = -0.5000000000000000;
+constexpr double rho   = 0.0000000000000000;
+constexpr double gam   = 0.0000000000000000;
+constexpr double delta = 0.0500000000000000;
+constexpr double kappa = 0.2500000000000000;
+
+SOFT INITIAL WAVEPACKET
+
+alfa 0.7071067811865475
+beta 0.2500000000000000
+q0 -5.0000000000000000
+y0 -5.0000000000000000
+px0 0
+py0 0
+
+REFERENCE ENERGIES (a.u.)
+
+Kinetic energy:       0.7277331009627732
+Potential energy:    -2.5724835642504376
+Total energy:        -1.8447504632876644
+</Text-field>
+</Output>
+</Group>
+<Group labelreference="L27" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
+<Input><Text-field prompt="&gt; " style="Maple Input" layout="Normal"><Font encoding="UTF-8"># --- Potential gradient
+dVx := diff(V,x):
+dVy := diff(V,y):
+
+# --- Numerical reference wavefunction
+psi_ref := subs(ref,psi):
+Norm_ref := subs(ref,Norma):
+
+# --- Effective gradient by direct integration
+V1ref := Vector(2):
+
+V1ref[1] := evalf(
+    int(int(psi_ref^2*subs(params,dVx),
+        y=-infinity..infinity),
+        x=-infinity..infinity)/Norm_ref
+):
+
+V1ref[2] := evalf(
+    int(int(psi_ref^2*subs(params,dVy),
+        y=-infinity..infinity),
+        x=-infinity..infinity)/Norm_ref
+):
+
+# --- Print effective gradient
+printf(&quot;\134nREFERENCE EFFECTIVE GRADIENT\134n\134n&quot;):
+
+printf(&quot;V1(1): %24.16e\134n&quot;,V1ref[1]):
+printf(&quot;V1(2): %24.16e\134n&quot;,V1ref[2]):
+
+# --- Isolated SMC potential
+Vsmc := delta*x^2*y:
+
+V1smc := Vector(2):
+
+V1smc[1] := evalf(
+    int(int(psi_ref^2*subs(params,diff(Vsmc,x)),
+        y=-infinity..infinity),
+        x=-infinity..infinity)/Norm_ref
+):
+
+V1smc[2] := evalf(
+    int(int(psi_ref^2*subs(params,diff(Vsmc,y)),
+        y=-infinity..infinity),
+        x=-infinity..infinity)/Norm_ref
+):
+
+printf(&quot;\134nSMC CONTRIBUTION TO EFFECTIVE GRADIENT\134n\134n&quot;):
+
+printf(&quot;V1smc(1): %24.16e\134n&quot;,V1smc[1]):
+printf(&quot;V1smc(2): %24.16e\134n&quot;,V1smc[2]):</Font></Text-field>
+</Input>
+<Output><Text-field style="Line Printed Output" layout="Line Printed Output">
+REFERENCE EFFECTIVE GRADIENT
+
+V1(1):   7.2606741577217006e-01
+V1(2):  -2.0416912928263411e-01
+
+SMC CONTRIBUTION TO EFFECTIVE GRADIENT
+
+V1smc(1):   2.1116052982283123e+00
+V1smc(2):   9.8660471325800261e-01
+</Text-field>
+</Output>
+</Group>
+<Group labelreference="L28" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
+<Input><Text-field prompt="&gt; " style="Maple Input" layout="Normal"><Font encoding="UTF-8"># --- Potential Hessian
+coords := [x,y]:
+
+Fmat := Matrix(2,2,
+    (i,j) -&gt; diff(V,coords[i],coords[j])
+):
+
+Fsmc := Matrix(2,2,
+    (i,j) -&gt; diff(Vsmc,coords[i],coords[j])
+):
+
+# --- Effective Hessian by direct integration
+V2ref := Matrix(2,2):
+V2smc := Matrix(2,2):
+
+for i from 1 to 2 do
+    for j from 1 to 2 do
+
+        V2ref[i,j] := evalf(
+            int(int(psi_ref^2*subs(params,Fmat[i,j]),
+                y=-infinity..infinity),
+                x=-infinity..infinity)/Norm_ref
+        ):
+
+        V2smc[i,j] := evalf(
+            int(int(psi_ref^2*subs(params,Fsmc[i,j]),
+                y=-infinity..infinity),
+                x=-infinity..infinity)/Norm_ref
+        ):
+
+    end do:
+end do:
+
+# --- Print effective Hessian
+printf(&quot;\134nREFERENCE EFFECTIVE HESSIAN\134n\134n&quot;):
+
+for i from 1 to 2 do
+    printf(&quot;%25.16e %25.16e\134n&quot;,V2ref[i,1],V2ref[i,2]):
+end do:
+
+# --- Print isolated SMC contribution
+printf(&quot;\134nSMC CONTRIBUTION TO EFFECTIVE HESSIAN\134n\134n&quot;):
+
+for i from 1 to 2 do
+    printf(&quot;%25.16e %25.16e\134n&quot;,V2smc[i,1],V2smc[i,2]):
+end do:</Font></Text-field>
+</Input>
+<Output><Text-field style="Line Printed Output" layout="Line Printed Output">
+REFERENCE EFFECTIVE HESSIAN
+
+   1.3915417748029516e+00   -4.4077384254063672e-01
+  -4.4077384254063672e-01    2.5000000000000000e-01
+
+SMC CONTRIBUTION TO EFFECTIVE HESSIAN
+
+  -4.7630953701625469e-01   -4.4077384254063672e-01
+  -4.4077384254063672e-01    0.0000000000000000e+00
+</Text-field>
 </Output>
 </Group>
 <Group hide-input="false" labelreference="L7" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
@@ -254,7 +477,7 @@ Ediag := expand(simplify(
     subs({qx=-5,qy=-5/2,B12=0,c0=1,c1=0},Enum)
 )) assuming B11&gt;0, B22&gt;0;</Text-field>
 </Input>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYwLUkjbWlHRiQ2JVEmRWRpYWdGJy8lJ2l0YWxpY0dRJXRydWVGJy8lLG1hdGh2YXJpYW50R1EnaXRhbGljRictSSNtb0dGJDYtUSkmQXNzaWduO0YnL0YzUSdub3JtYWxGJy8lJmZlbmNlR1EmZmFsc2VGJy8lKnNlcGFyYXRvckdGPS8lKXN0cmV0Y2h5R0Y9LyUqc3ltbWV0cmljR0Y9LyUobGFyZ2VvcEdGPS8lLm1vdmFibGVsaW1pdHNHRj0vJSdhY2NlbnRHRj0vJSdsc3BhY2VHUSwwLjI3Nzc3NzhlbUYnLyUncnNwYWNlR0ZMLUkmbWZyYWNHRiQ2KC1GLDYlUSRCMTFGJ0YvRjItSSNtbkdGJDYkUSI0RidGOS8lLmxpbmV0aGlja25lc3NHUSIxRicvJStkZW5vbWFsaWduR1EnY2VudGVyRicvJSludW1hbGlnbkdGaG4vJSliZXZlbGxlZEdGPS1GNjYtUScmcGx1cztGJ0Y5RjtGPkZARkJGREZGRkgvRktRLDAuMjIyMjIyMmVtRicvRk5GYW8tRlA2KC1GLDYlUSRCMjJGJ0YvRjJGVUZZRmZuRmluRltvLUY2Ni1RKCZtaW51cztGJ0Y5RjtGPkZARkJGREZGRkhGYG9GYm8tRlA2KC1GVjYkUSMyNUYnRjktRlY2JFEiOEYnRjlGWUZmbkZpbkZbb0Zdby1GUDYoLUZWNiRGZW5GOS1GIzYmLUZWNiRRJDEwMEYnRjktRjY2LVExJkludmlzaWJsZVRpbWVzO0YnRjlGO0Y+RkBGQkZERkZGSC9GS1EmMC4wZW1GJy9GTkZgcUZlb0Y5RllGZm5GaW5GW29GXW8tRlA2KC1GVjYkUSQxMDFGJ0Y5LUYjNiYtRlY2JFEkNDAwRidGOUZccUZSRjlGWUZmbkZpbkZbb0Zdby1GUDYoLUZWNiRRIjNGJ0Y5LUYjNiYtRlY2JFEkODAwRidGOUZccS1JJW1zdXBHRiQ2JUZSLUZWNiRRIjJGJ0Y5LyUxc3VwZXJzY3JpcHRzaGlmdEdRIjBGJ0Y5RllGZm5GaW5GW29GOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSZFZGlhZ0dGKCwuSSRCMTFHRigjIiIiIiIlSSRCMjJHRihGMCMhI0QiIilGMSokRjMhIiIjRjEiJCsiKiRGL0Y4IyIkLCIiJCslKiRGLyEiIyMiIiQiJCspNyNGLg==</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYwLUkjbWlHRiQ2JVEmRWRpYWdGJy8lJ2l0YWxpY0dRJXRydWVGJy8lLG1hdGh2YXJpYW50R1EnaXRhbGljRictSSNtb0dGJDYtUSkmQXNzaWduO0YnL0YzUSdub3JtYWxGJy8lJmZlbmNlR1EmZmFsc2VGJy8lKnNlcGFyYXRvckdGPS8lKXN0cmV0Y2h5R0Y9LyUqc3ltbWV0cmljR0Y9LyUobGFyZ2VvcEdGPS8lLm1vdmFibGVsaW1pdHNHRj0vJSdhY2NlbnRHRj0vJSdsc3BhY2VHUSwwLjI3Nzc3NzhlbUYnLyUncnNwYWNlR0ZMLUkmbWZyYWNHRiQ2KC1GLDYlUSRCMTFGJ0YvRjItSSNtbkdGJDYkUSI0RidGOS8lLmxpbmV0aGlja25lc3NHUSIxRicvJStkZW5vbWFsaWduR1EnY2VudGVyRicvJSludW1hbGlnbkdGaG4vJSliZXZlbGxlZEdGPS1GNjYtUScmcGx1cztGJ0Y5RjtGPkZARkJGREZGRkgvRktRLDAuMjIyMjIyMmVtRicvRk5GYW8tRlA2KC1GLDYlUSRCMjJGJ0YvRjJGVUZZRmZuRmluRltvLUY2Ni1RKCZtaW51cztGJ0Y5RjtGPkZARkJGREZGRkhGYG9GYm8tRlY2JFEiM0YnRjlGXW8tRlA2KC1GVjYkRmVuRjktRiM2Ji1GVjYkUSQxMDBGJ0Y5LUY2Ni1RMSZJbnZpc2libGVUaW1lcztGJ0Y5RjtGPkZARkJGREZGRkgvRktRJjAuMGVtRicvRk5GW3FGZW9GOUZZRmZuRmluRltvRl1vLUZQNihGYHAtRiM2JkZVRmdwRlJGOUZZRmZuRmluRltvRl1vLUZQNihGW3AtRiM2Ji1GVjYkUSQ4MDBGJ0Y5RmdwLUklbXN1cEdGJDYlRlItRlY2JFEiMkYnRjkvJTFzdXBlcnNjcmlwdHNoaWZ0R1EiMEYnRjlGWUZmbkZpbkZbb0Y5">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSZFZGlhZ0dGKCwuKiYjIiIiIiIlRjFJJEIxMUdGKEYxRjEqJkYwRjFJJEIyMkdGKEYxRjEiIiQhIiIqJiNGMSIkKyJGMUY1RjdGMSomRjBGMUYzRjdGMSomI0Y2IiQrKUYxKUYzIiIjRjdGMTcjRi4=</Equation></Text-field>
 </Output>
 </Group>
 <Group hide-input="false" labelreference="L8" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
@@ -274,11 +497,11 @@ Eopt_diag := evalf(subs(sol_diag,Ediag));
 # --- Energy improvement
 DeltaE_diag := Eopt_diag-Eref;</Text-field>
 </Input>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEpc29sX2RpYWdGJy8lJ2l0YWxpY0dRJXRydWVGJy8lLG1hdGh2YXJpYW50R1EnaXRhbGljRictSSNtb0dGJDYtUSkmQXNzaWduO0YnL0YzUSdub3JtYWxGJy8lJmZlbmNlR1EmZmFsc2VGJy8lKnNlcGFyYXRvckdGPS8lKXN0cmV0Y2h5R0Y9LyUqc3ltbWV0cmljR0Y9LyUobGFyZ2VvcEdGPS8lLm1vdmFibGVsaW1pdHNHRj0vJSdhY2NlbnRHRj0vJSdsc3BhY2VHUSwwLjI3Nzc3NzhlbUYnLyUncnNwYWNlR0ZMLUkobWZlbmNlZEdGJDYmLUYjNigtRiM2Ji1GLDYlUSRCMTFGJ0YvRjItRjY2LVEpJmVxdWFscztGJ0Y5RjtGPkZARkJGREZGRkhGSkZNLUkjbW5HRiQ2JFEsMS4wMTk1MjIyMTZGJ0Y5RjktRjY2LVEiLEYnRjlGOy9GP0YxRkBGQkZERkZGSC9GS1EmMC4wZW1GJy9GTlEsMC4zMzMzMzMzZW1GJy1GIzYmLUYsNiVRJEIyMkYnRi9GMkZZLUZnbjYkUSQwLjJGJ0Y5RjkvJStmb3JlZ3JvdW5kR1EoWzAsMCwwXUYnLyUpcmVhZG9ubHlHRj1GOUY5LyUlb3BlbkdRJyZsY3ViO0YnLyUmY2xvc2VHUScmcmN1YjtGJ0Y5">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSlzb2xfZGlhZ0dGKDwkL0kkQjExR0YoJCIrO0FfPjUhIiovSSRCMjJHRigkIiIjISIiNyNGLg==</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEpc29sX2RpYWdGJy8lJ2l0YWxpY0dRJXRydWVGJy8lLG1hdGh2YXJpYW50R1EnaXRhbGljRictSSNtb0dGJDYtUSkmQXNzaWduO0YnL0YzUSdub3JtYWxGJy8lJmZlbmNlR1EmZmFsc2VGJy8lKnNlcGFyYXRvckdGPS8lKXN0cmV0Y2h5R0Y9LyUqc3ltbWV0cmljR0Y9LyUobGFyZ2VvcEdGPS8lLm1vdmFibGVsaW1pdHNHRj0vJSdhY2NlbnRHRj0vJSdsc3BhY2VHUSwwLjI3Nzc3NzhlbUYnLyUncnNwYWNlR0ZMLUkobWZlbmNlZEdGJDYmLUYjNigtRiM2Ji1GLDYlUSRCMTFGJ0YvRjItRjY2LVEpJmVxdWFscztGJ0Y5RjtGPkZARkJGREZGRkhGSkZNLUkjbW5HRiQ2JFEsMS4wMTQ2NzUzNzBGJ0Y5RjktRjY2LVEiLEYnRjlGOy9GP0YxRkBGQkZERkZGSC9GS1EmMC4wZW1GJy9GTlEsMC4zMzMzMzMzZW1GJy1GIzYmLUYsNiVRJEIyMkYnRi9GMkZZLUZnbjYkUSQwLjJGJ0Y5RjkvJStmb3JlZ3JvdW5kR1EoWzAsMCwwXUYnLyUpcmVhZG9ubHlHRj1GOUY5LyUlb3BlbkdRJyZsY3ViO0YnLyUmY2xvc2VHUScmcmN1YjtGJ0Y5">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSlzb2xfZGlhZ0dGKDwkL0kkQjExR0YoJCIrcWBuOTUhIiovSSRCMjJHRigkIiIjISIiNyNGLg==</Equation></Text-field>
 </Output>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEqRW9wdF9kaWFnRicvJSdpdGFsaWNHUSV0cnVlRicvJSxtYXRodmFyaWFudEdRJ2l0YWxpY0YnLUkjbW9HRiQ2LVEpJkFzc2lnbjtGJy9GM1Enbm9ybWFsRicvJSZmZW5jZUdRJmZhbHNlRicvJSpzZXBhcmF0b3JHRj0vJSlzdHJldGNoeUdGPS8lKnN5bW1ldHJpY0dGPS8lKGxhcmdlb3BHRj0vJS5tb3ZhYmxlbGltaXRzR0Y9LyUnYWNjZW50R0Y9LyUnbHNwYWNlR1EsMC4yNzc3Nzc4ZW1GJy8lJ3JzcGFjZUdGTC1JI21uR0YkNiRRNSZ1bWludXMwOzIuNTE4ODQ2NjU0RidGOUY5">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSpFb3B0X2RpYWdHRigkISthbSUpPUQhIio3I0Yu</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEqRW9wdF9kaWFnRicvJSdpdGFsaWNHUSV0cnVlRicvJSxtYXRodmFyaWFudEdRJ2l0YWxpY0YnLUkjbW9HRiQ2LVEpJkFzc2lnbjtGJy9GM1Enbm9ybWFsRicvJSZmZW5jZUdRJmZhbHNlRicvJSpzZXBhcmF0b3JHRj0vJSlzdHJldGNoeUdGPS8lKnN5bW1ldHJpY0dGPS8lKGxhcmdlb3BHRj0vJS5tb3ZhYmxlbGltaXRzR0Y9LyUnYWNjZW50R0Y9LyUnbHNwYWNlR1EsMC4yNzc3Nzc4ZW1GJy8lJ3JzcGFjZUdGTC1JI21uR0YkNiRRNSZ1bWludXMwOzIuMzk2MzA0NjI3RidGOUY5">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSpFb3B0X2RpYWdHRigkIStGWUknUiMhIio3I0Yu</Equation></Text-field>
 </Output>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEsRGVsdGFFX2RpYWdGJy8lJ2l0YWxpY0dRJXRydWVGJy8lLG1hdGh2YXJpYW50R1EnaXRhbGljRictSSNtb0dGJDYtUSkmQXNzaWduO0YnL0YzUSdub3JtYWxGJy8lJmZlbmNlR1EmZmFsc2VGJy8lKnNlcGFyYXRvckdGPS8lKXN0cmV0Y2h5R0Y9LyUqc3ltbWV0cmljR0Y9LyUobGFyZ2VvcEdGPS8lLm1vdmFibGVsaW1pdHNHRj0vJSdhY2NlbnRHRj0vJSdsc3BhY2VHUSwwLjI3Nzc3NzhlbUYnLyUncnNwYWNlR0ZMLUkjbW5HRiQ2JFE1JnVtaW51czA7MC4wMDAwNTMzMTRGJ0Y5Rjk=">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSxEZWx0YUVfZGlhZ0dGKCQhJjlMJiEiKjcjRi4=</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEsRGVsdGFFX2RpYWdGJy8lJ2l0YWxpY0dRJXRydWVGJy8lLG1hdGh2YXJpYW50R1EnaXRhbGljRictSSNtb0dGJDYtUSkmQXNzaWduO0YnL0YzUSdub3JtYWxGJy8lJmZlbmNlR1EmZmFsc2VGJy8lKnNlcGFyYXRvckdGPS8lKXN0cmV0Y2h5R0Y9LyUqc3ltbWV0cmljR0Y9LyUobGFyZ2VvcEdGPS8lLm1vdmFibGVsaW1pdHNHRj0vJSdhY2NlbnRHRj0vJSdsc3BhY2VHUSwwLjI3Nzc3NzhlbUYnLyUncnNwYWNlR0ZMLUkjbW5HRiQ2JFE1JnVtaW51czA7MC4wMDAwMjM2OTFGJ0Y5Rjk=">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSxEZWx0YUVfZGlhZ0dGKCQhJiJwQiEiKjcjRi4=</Equation></Text-field>
 </Output>
 </Group>
 <Group hide-input="false" labelreference="L9" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
@@ -287,7 +510,7 @@ Ediag_q := expand(
     subs({B12=0,c0=1,c1=0},Enum)
 ) assuming B11&gt;0, B22&gt;0;</Text-field>
 </Input>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzY4LUkjbWlHRiQ2JVEoRWRpYWdfcUYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSZtZnJhY0dGJDYoLUklbXN1cEdGJDYlLUYsNiVRI3F4RidGL0YyLUkjbW5HRiQ2JFEiNEYnRjkvJTFzdXBlcnNjcmlwdHNoaWZ0R1EiMEYnLUZZNiRRJDIwMEYnRjkvJS5saW5ldGhpY2tuZXNzR1EiMUYnLyUrZGVub21hbGlnbkdRJ2NlbnRlckYnLyUpbnVtYWxpZ25HRmFvLyUpYmV2ZWxsZWRHRj0tRjY2LVEoJm1pbnVzO0YnRjlGO0Y+RkBGQkZERkZGSC9GS1EsMC4yMjIyMjIyZW1GJy9GTkZqby1GUDYoLUYjNiYtRlk2JFEjNDlGJ0Y5LUY2Ni1RMSZJbnZpc2libGVUaW1lcztGJ0Y5RjtGPkZARkJGREZGRkgvRktRJjAuMGVtRicvRk5GZ3AtRlM2JUZVLUZZNiRRIjJGJ0Y5RmZuRjlGaW5GXG9GX29GYm9GZG9GZm8tRlA2KC1GIzYmRlVGY3AtRiw2JVEjcXlGJ0YvRjJGOS1GWTYkUSM1MEYnRjlGXG9GX29GYm9GZG8tRjY2LVEnJnBsdXM7RidGOUY7Rj5GQEZCRkRGRkZIRmlvRltwLUZQNigtRlM2JUZicUZbcUZmbkZlcUZcb0Zfb0Zib0Zkb0ZocS1GUDYoLUYsNiVRJEIxMUYnRi9GMkZYRlxvRl9vRmJvRmRvRmhxLUZQNigtRiw2JVEkQjIyRidGL0YyRlhGXG9GX29GYm9GZG9GaHEtRlA2KC1GIzYmLUZZNiRRIjNGJ0Y5RmNwRmlwRjktRiM2JkZpbkZjcEZhckY5RlxvRl9vRmJvRmRvRmhxLUZQNigtRlk2JEZeb0Y5LUYjNiYtRlk2JFEkMTAwRidGOUZjcEZmckY5RlxvRl9vRmJvRmRvRmZvLUZQNihGYHAtRiM2Ji1GWTYkUSQ0MDBGJ0Y5RmNwRmFyRjlGXG9GX29GYm9GZG9GaHEtRlA2KEZdcy1GIzYmLUZZNiRRJDgwMEYnRjlGY3AtRlM2JUZhckZbcUZmbkY5RlxvRl9vRmJvRmRvRjk=">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SShFZGlhZ19xR0YoLDYqJEkjcXhHRigiIiUjIiIiIiQrIyokRjAiIiMjISNcRjQqJkYwRjNJI3F5R0YoRjMjISIiIiNdKiRGOkY2I0YzRj1JJEIxMUdGKCNGM0YxSSRCMjJHRihGQSomRkBGPEYwRjYjIiIkRjQqJEZCRjwjRjMiJCsiKiRGQEY8I0Y4IiQrJSokRkAhIiMjRkUiJCspNyNGLg==</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzY2LUkjbWlHRiQ2JVEoRWRpYWdfcUYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSZtZnJhY0dGJDYoLUklbXN1cEdGJDYlLUYsNiVRI3F4RidGL0YyLUkjbW5HRiQ2JFEiNEYnRjkvJTFzdXBlcnNjcmlwdHNoaWZ0R1EiMEYnLUZZNiRRJDIwMEYnRjkvJS5saW5ldGhpY2tuZXNzR1EiMUYnLyUrZGVub21hbGlnbkdRJ2NlbnRlckYnLyUpbnVtYWxpZ25HRmFvLyUpYmV2ZWxsZWRHRj0tRjY2LVEoJm1pbnVzO0YnRjlGO0Y+RkBGQkZERkZGSC9GS1EsMC4yMjIyMjIyZW1GJy9GTkZqby1GUDYoLUZTNiVGVS1GWTYkUSIyRidGOUZmbkZYRlxvRl9vRmJvRmRvLUY2Ni1RJyZwbHVzO0YnRjlGO0Y+RkBGQkZERkZGSEZpb0ZbcC1GUDYoLUZTNiUtRiw2JVEjcXlGJ0YvRjJGYHBGZm4tRlk2JFEjNTBGJ0Y5RlxvRl9vRmJvRmRvRmNwLUZQNigtRiw2JVEkQjExRidGL0YyRlhGXG9GX29GYm9GZG9GY3AtRlA2KC1GLDYlUSRCMjJGJ0YvRjJGWEZcb0Zfb0Zib0Zkb0ZjcC1GUDYoLUYjNiYtRlk2JFEiM0YnRjktRjY2LVExJkludmlzaWJsZVRpbWVzO0YnRjlGO0Y+RkBGQkZERkZGSC9GS1EmMC4wZW1GJy9GTkZlckZecEY5LUYjNiZGaW5GYXJGYnFGOUZcb0Zfb0Zib0Zkb0ZjcC1GUDYoLUZZNiRGXm9GOS1GIzYmLUZZNiRRJDEwMEYnRjlGYXJGZ3FGOUZcb0Zfb0Zib0Zkb0Zmby1GUDYoRltzLUYjNiYtRlk2JFEiOEYnRjlGYXJGYnFGOUZcb0Zfb0Zib0Zkb0ZjcC1GUDYoRl5yLUYjNiYtRlk2JFEkODAwRidGOUZhci1GUzYlRmJxRmBwRmZuRjlGXG9GX29GYm9GZG9GOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SShFZGlhZ19xR0YoLDQqJiMiIiIiJCsjRjEpSSNxeEdGKCIiJUYxRjEqJiNGMUY1RjEpRjQiIiNGMSEiIiomI0YxIiNdRjEpSSNxeUdGKEY5RjFGMSomRjdGMUkkQjExR0YoRjFGMSomRjdGMUkkQjIyR0YoRjFGMSooIyIiJEYyRjFGQUY6RjhGMUYxKiYjRjEiJCsiRjFGQ0Y6RjEqJiNGMSIiKUYxRkFGOkY6KiYjRkYiJCspRjEpRkFGOUY6RjE3I0Yu</Equation></Text-field>
 </Output>
 </Group>
 <Group hide-input="false" labelreference="L10" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
@@ -311,11 +534,11 @@ Eopt_diag_q := evalf(subs(sol_diag_q,Ediag_q));
 # --- Energy improvement
 DeltaE_diag_q := Eopt_diag_q-Eopt_diag;</Text-field>
 </Input>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVErc29sX2RpYWdfcUYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSShtZmVuY2VkR0YkNiYtRiM2LC1GIzYmLUYsNiVRJEIxMUYnRi9GMi1GNjYtUSkmZXF1YWxzO0YnRjlGO0Y+RkBGQkZERkZGSEZKRk0tSSNtbkdGJDYkUS0wLjk3Mzg1MjY3NzlGJ0Y5RjktRjY2LVEiLEYnRjlGOy9GP0YxRkBGQkZERkZGSC9GS1EmMC4wZW1GJy9GTlEsMC4zMzMzMzMzZW1GJy1GIzYmLUYsNiVRJEIyMkYnRi9GMkZZLUZnbjYkUSQwLjJGJ0Y5RjlGam4tRiM2Ji1GLDYlUSNxeEYnRi9GMkZZLUZnbjYkUTUmdW1pbnVzMDs0Ljg0MzUyNDEyNkYnRjlGOUZqbi1GIzYmLUYsNiVRI3F5RidGL0YyRlktRmduNiRRNSZ1bWludXMwOzIuNDIxNzYyMDYzRidGOUY5LyUrZm9yZWdyb3VuZEdRKFswLDAsMF1GJy8lKXJlYWRvbmx5R0Y9RjlGOS8lJW9wZW5HUScmbGN1YjtGJy8lJmNsb3NlR1EnJnJjdWI7RidGOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SStzb2xfZGlhZ19xR0YoPCYvSSRCMTFHRigkIit6bl9RKCohIzUvSSRCMjJHRigkIiIjISIiL0kjcXhHRigkIStFVF9WWyEiKi9JI3F5R0YoJCEraj93QENGPTcjRi4=</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVErc29sX2RpYWdfcUYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSShtZmVuY2VkR0YkNiYtRiM2LC1GIzYmLUYsNiVRJEIxMUYnRi9GMi1GNjYtUSkmZXF1YWxzO0YnRjlGO0Y+RkBGQkZERkZGSEZKRk0tSSNtbkdGJDYkUS0wLjk2ODUzMDA0NjNGJ0Y5RjktRjY2LVEiLEYnRjlGOy9GP0YxRkBGQkZERkZGSC9GS1EmMC4wZW1GJy9GTlEsMC4zMzMzMzMzZW1GJy1GIzYmLUYsNiVRJEIyMkYnRi9GMkZZLUZnbjYkUSQwLjJGJ0Y5RjlGam4tRiM2Ji1GLDYlUSNxeEYnRi9GMkZZLUZnbjYkUTUmdW1pbnVzMDs0Ljg0MjY1MDIzMUYnRjlGOUZqbi1GIzYmLUYsNiVRI3F5RidGL0YyRlktRmduNiRRIzAuRidGOUY5LyUrZm9yZWdyb3VuZEdRKFswLDAsMF1GJy8lKXJlYWRvbmx5R0Y9RjlGOS8lJW9wZW5HUScmbGN1YjtGJy8lJmNsb3NlR1EnJnJjdWI7RidGOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SStzb2xfZGlhZ19xR0YoPCYvSSRCMTFHRigkIitqL0kmbyohIzUvSSRCMjJHRigkIiIjISIiL0kjcXhHRigkIStKLWxVWyEiKi9JI3F5R0YoJCIiIUZBNyNGLg==</Equation></Text-field>
 </Output>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEsRW9wdF9kaWFnX3FGJy8lJ2l0YWxpY0dRJXRydWVGJy8lLG1hdGh2YXJpYW50R1EnaXRhbGljRictSSNtb0dGJDYtUSkmQXNzaWduO0YnL0YzUSdub3JtYWxGJy8lJmZlbmNlR1EmZmFsc2VGJy8lKnNlcGFyYXRvckdGPS8lKXN0cmV0Y2h5R0Y9LyUqc3ltbWV0cmljR0Y9LyUobGFyZ2VvcEdGPS8lLm1vdmFibGVsaW1pdHNHRj0vJSdhY2NlbnRHRj0vJSdsc3BhY2VHUSwwLjI3Nzc3NzhlbUYnLyUncnNwYWNlR0ZMLUkjbW5HRiQ2JFE1JnVtaW51czA7Mi41MzAxNjU1MTRGJ0Y5Rjk=">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSxFb3B0X2RpYWdfcUdGKCQhKzliO0lEISIqNyNGLg==</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEsRW9wdF9kaWFnX3FGJy8lJ2l0YWxpY0dRJXRydWVGJy8lLG1hdGh2YXJpYW50R1EnaXRhbGljRictSSNtb0dGJDYtUSkmQXNzaWduO0YnL0YzUSdub3JtYWxGJy8lJmZlbmNlR1EmZmFsc2VGJy8lKnNlcGFyYXRvckdGPS8lKXN0cmV0Y2h5R0Y9LyUqc3ltbWV0cmljR0Y9LyUobGFyZ2VvcEdGPS8lLm1vdmFibGVsaW1pdHNHRj0vJSdhY2NlbnRHRj0vJSdsc3BhY2VHUSwwLjI3Nzc3NzhlbUYnLyUncnNwYWNlR0ZMLUkjbW5HRiQ2JFE1JnVtaW51czA7Mi41MzI3Mzk2NzBGJ0Y5Rjk=">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SSxFb3B0X2RpYWdfcUdGKCQhK3EnUkZgIyEiKjcjRi4=</Equation></Text-field>
 </Output>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEuRGVsdGFFX2RpYWdfcUYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSNtbkdGJDYkUTUmdW1pbnVzMDswLjAxMTMxODg2MEYnRjlGOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SS5EZWx0YUVfZGlhZ19xR0YoJCEpZyk9OCIhIio3I0Yu</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEuRGVsdGFFX2RpYWdfcUYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSNtbkdGJDYkUTUmdW1pbnVzMDswLjEzNjQzNTA0M0YnRjlGOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SS5EZWx0YUVfZGlhZ19xR0YoJCEqVl1WTyIhIio3I0Yu</Equation></Text-field>
 </Output>
 </Group>
 <Group labelreference="L11" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
@@ -368,7 +591,7 @@ Eherm := evalf(subs(sol_full_q,Enum)):
 # --- Express the energy in terms of the coefficient ratio
 Eherm_r := simplify(subs({c0=1,c1=r},Eherm));</Text-field>
 </Input>
-<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEoRWhlcm1fckYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSZtZnJhY0dGJDYoLUYjNigtRiM2Ji1GIzYmLUkjbW5HRiQ2JFEsMi4zNTUwNTM5NDhGJ0Y5LUY2Ni1RKCZ0aW1lcztGJ0Y5RjtGPkZARkJGREZGRkgvRktRLDAuMjIyMjIyMmVtRicvRk5Gam4tSSVtc3VwR0YkNiYtRlk2JFEjMTBGJ0Y5LUZZNiRRLCZ1bWludXMwOzExRidGOS8lMXN1cGVyc2NyaXB0c2hpZnRHUSIwRicvSSttc2VtYW50aWNzR0YkUSJeRidGOS1GNjYtUTEmSW52aXNpYmxlVGltZXM7RidGOUY7Rj5GQEZCRkRGRkZIL0ZLUSYwLjBlbUYnL0ZORl9wLUYsNiVRInJGJ0YvRjJGOS1GNjYtUSgmbWludXM7RidGOUY7Rj5GQEZCRkRGRkZIRmluRltvLUZZNiRRLTAuNDkwMjU0MTg0NUYnRjlGZHAtRiM2Ji1GWTYkUS0wLjMwMjM2NDc5OTlGJ0Y5RltwLUZdbzYlRmFwLUZZNiRRIjJGJ0Y5RmVvRjlGOS1GIzYmLUZZNiRRLTAuMTkzNzMwMDg4OEYnRjktRjY2LVEnJnBsdXM7RidGOUY7Rj5GQEZCRkRGRkZIRmluRltvLUYjNiYtRlk2JFEtMC4xOTQwMjA4NDA2RidGOUZbcEZfcUY5RjkvJS5saW5ldGhpY2tuZXNzR1EiMUYnLyUrZGVub21hbGlnbkdRJ2NlbnRlckYnLyUpbnVtYWxpZ25HRmZyLyUpYmV2ZWxsZWRHRj1GOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SShFaGVybV9yR0YoKiYsKEkickdGKCQiK1tSMGJCISM/JCErWD1hLVwhIzUiIiIqJEYwIiIjJCErKip6a0JJRjZGNywmJCIrKSkzSVA+RjZGN0Y4JCIrMSUzLSU+RjYhIiI3I0Yu</Equation></Text-field>
+<Output><Text-field style="2D Output" layout="Maple Output"><Equation executable="false" style="2D Output" display="LUklbXJvd0c2Iy9JK21vZHVsZW5hbWVHNiJJLFR5cGVzZXR0aW5nR0koX3N5c2xpYkdGJzYmLUkjbWlHRiQ2JVEoRWhlcm1fckYnLyUnaXRhbGljR1EldHJ1ZUYnLyUsbWF0aHZhcmlhbnRHUSdpdGFsaWNGJy1JI21vR0YkNi1RKSZBc3NpZ247RicvRjNRJ25vcm1hbEYnLyUmZmVuY2VHUSZmYWxzZUYnLyUqc2VwYXJhdG9yR0Y9LyUpc3RyZXRjaHlHRj0vJSpzeW1tZXRyaWNHRj0vJShsYXJnZW9wR0Y9LyUubW92YWJsZWxpbWl0c0dGPS8lJ2FjY2VudEdGPS8lJ2xzcGFjZUdRLDAuMjc3Nzc3OGVtRicvJSdyc3BhY2VHRkwtSSZtZnJhY0dGJDYoLUYjNigtRiM2Ji1GIzYmLUkjbW5HRiQ2JFEsMi4zNTUwNTM5NDhGJ0Y5LUY2Ni1RKCZ0aW1lcztGJ0Y5RjtGPkZARkJGREZGRkgvRktRLDAuMjIyMjIyMmVtRicvRk5Gam4tSSVtc3VwR0YkNiYtRlk2JFEjMTBGJ0Y5LUZZNiRRLCZ1bWludXMwOzExRidGOS8lMXN1cGVyc2NyaXB0c2hpZnRHUSIwRicvSSttc2VtYW50aWNzR0YkUSJeRidGOS1GNjYtUTEmSW52aXNpYmxlVGltZXM7RidGOUY7Rj5GQEZCRkRGRkZIL0ZLUSYwLjBlbUYnL0ZORl9wLUYsNiVRInJGJ0YvRjJGOS1GNjYtUSgmbWludXM7RidGOUY7Rj5GQEZCRkRGRkZIRmluRltvLUZZNiRRLTAuNDkwMjU0MTg0NUYnRjlGZHAtRiM2Ji1GWTYkUS0wLjMwMjM2NDc5OTlGJ0Y5RltwLUZdbzYlRmFwLUZZNiRRIjJGJ0Y5RmVvRjlGOS1GIzYmLUZZNiRRLTAuMTkzNzMwMDg4OEYnRjktRjY2LVEnJnBsdXM7RidGOUY7Rj5GQEZCRkRGRkZIRmluRltvLUYjNiYtRlk2JFEtMC4xOTQwMjA4NDA2RidGOUZbcEZfcUY5RjkvJS5saW5ldGhpY2tuZXNzR1EiMUYnLyUrZGVub21hbGlnbkdRJ2NlbnRlckYnLyUpbnVtYWxpZ25HRmZyLyUpYmV2ZWxsZWRHRj1GOQ==">LV9JLFR5cGVzZXR0aW5nRzYkJSpwcm90ZWN0ZWRHSShfc3lzbGliRzYiSSxtcHJpbnRzbGFzaEdGKDYkNyM+SShFaGVybV9yR0YoKiYsKComJCIrW1IwYkIhIz8iIiJJInJHRihGNEY0JCIrWD1hLVwhIzUhIiIqJiQiKyoqemtCSUY4RjQpRjUiIiNGNEY5RjQsJiQiKykpM0lQPkY4RjQqJiQiKzElMy0lPkY4RjRGPUY0RjRGOTcjRi4=</Equation></Text-field>
 </Output>
 </Group>
 <Group hide-input="false" labelreference="L14" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
@@ -566,28 +789,28 @@ Dtopt_SA := evalf(subs(sol_SA,Dt));</Text-field>
 </Output>
 </Group>
 <Group labelreference="L23" drawlabel="true" applyint="true" applyrational="true" applyexponent="false">
-<Input><Text-field prompt="&gt; " style="Maple Input" layout="Normal"><Font encoding="UTF-8"># --- Normalize Hermite coefficients
+<Input><Text-field prompt="&gt; " style="Maple Input" layout="Normal"># --- Normalize Hermite coefficients
 c0SA := 1/sqrt(2):
 c1SA := evalf(subs(sol_SA,
     -sqrt(Dt/(2*B11*B22)))):
 
 # --- Print Hermite coefficients
-printf(&quot;    ceq(1) = (%.12fd0,0.d0)\134n&quot;, c0SA):
+<Font encoding="UTF-8">printf(&quot;    ceq(1) = (%.12fd0,0.d0)\134n&quot;, c0SA):
 printf(&quot;    ceq(2) = (%.12fd0,0.d0)\134n&quot;, c1SA):
 printf(&quot;    ceq(3) = (0.d0,0.d0)\134n\134n&quot;):
-
+</Font>
 # --- Print Gaussian width matrix
-printf(&quot;    Beq(1,1) = (%.12fd0,0.d0)\134n&quot;, subs(sol_SA,B11)):
+<Font encoding="UTF-8">printf(&quot;    Beq(1,1) = (%.12fd0,0.d0)\134n&quot;, subs(sol_SA,B11)):
 printf(&quot;    Beq(1,2) = (%.12fd0,0.d0)\134n&quot;, subs(sol_SA,B12)):
 printf(&quot;    Beq(2,1) = (%.12fd0,0.d0)\134n&quot;, subs(sol_SA,B12)):
 printf(&quot;    Beq(2,2) = (%.12fd0,0.d0)\134n\134n&quot;, subs(sol_SA,B22)):
-
+</Font>
 # --- Print Gaussian center
-printf(&quot;    qeq(1) = 0.d0\134n&quot;):
+<Font encoding="UTF-8">printf(&quot;    qeq(1) = 0.d0\134n&quot;):
 printf(&quot;    qeq(2) = %.12fd0\134n&quot;, subs(sol_SA,qy)):
-
+</Font>
 # --- Print initial momentum
-printf(&quot;    peq(1) = 0.d0\134n&quot;):
+<Font encoding="UTF-8">printf(&quot;    peq(1) = 0.d0\134n&quot;):
 printf(&quot;    peq(2) = 0.d0\134n&quot;):</Font></Text-field>
 </Input>
 <Output><Text-field style="Line Printed Output" layout="Line Printed Output">    ceq(1) = (0.707106781187d0,0.d0)

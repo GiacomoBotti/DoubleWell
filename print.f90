@@ -96,3 +96,108 @@
 
 
       end subroutine print_banners
+
+!.....PRINT PROJECTED INPUT...........................................
+      subroutine print_projected(nd,nh,q0,p0,c0,Bcmplx)
+      ! Writes a new input file with the projected equilibrium state
+
+      ! nd: total number of coordinates
+      ! nh: number of Hermite basis functions
+      ! q0: projected Gaussian center
+      ! p0: projected Gaussian momentum
+      ! c0: projected expansion coefficients
+      ! Bcmplx: projected Gaussian width matrix
+
+      implicit none
+
+      integer, intent(in) :: nd,nh
+      real*8, dimension(nd), intent(in) :: q0,p0
+      complex*16, dimension(nh), intent(in) :: c0
+      complex*16, dimension(nd,nd), intent(in) :: Bcmplx
+
+      integer :: fin,fout,ios,i,j
+      character(len=4096) :: line
+
+      open(newunit=fin,file='input',status='old',action='read')
+      open(newunit=fout,file='input_projected', &
+           status='replace',action='write')
+
+      ! --- Copy input preceding equilibrium namelist
+      do
+         read(fin,'(a)',iostat=ios) line
+         if(ios.ne.0) stop 'Equilibrium namelist not found'
+         if(index(adjustl(line),'&equilibrium').eq.1) exit
+         write(fout,'(a)') trim(line)
+      end do
+
+      ! --- Write projected equilibrium namelist
+      write(fout,'(a)') '&equilibrium'
+
+      do i=1,nh
+         write(fout,'(a,i0,a,es25.17e3,a,es25.17e3,a)') &
+              '    ceq(',i,') = (',dreal(c0(i)),',',aimag(c0(i)),')'
+      end do
+
+      write(fout,*)
+
+      do i=1,nd
+         do j=1,nd
+            write(fout,'(a,i0,a,i0,a,es25.17e3,a,es25.17e3,a)') &
+                 '    Beq(',i,',',j,') = (', &
+                 dreal(Bcmplx(i,j)),',',aimag(Bcmplx(i,j)),')'
+         end do
+      end do
+
+      write(fout,*)
+
+      do i=1,nd
+         write(fout,'(a,i0,a,es25.17e3)') &
+              '    qeq(',i,') = ',q0(i)
+      end do
+
+      do i=1,nd
+         write(fout,'(a,i0,a,es25.17e3)') &
+              '    peq(',i,') = ',p0(i)
+      end do
+
+      write(fout,'(a)') '/'
+
+      ! --- Skip original equilibrium namelist
+      do
+         read(fin,'(a)',iostat=ios) line
+         if(ios.ne.0) stop 'Incomplete equilibrium namelist'
+         if(trim(adjustl(line)).eq.'/') exit
+      end do
+
+      ! --- Locate original initial namelist
+      do
+         read(fin,'(a)',iostat=ios) line
+         if(ios.ne.0) stop 'Initial namelist not found'
+         if(index(adjustl(line),'&initial').eq.1) exit
+         write(fout,'(a)') trim(line)
+      end do
+
+      ! --- Skip original initial namelist
+      do
+         read(fin,'(a)',iostat=ios) line
+         if(ios.ne.0) stop 'Incomplete initial namelist'
+         if(trim(adjustl(line)).eq.'/') exit
+      end do
+
+      ! --- Write empty initial namelist
+      write(fout,'(a)') '&initial'
+      write(fout,'(a)') '/'
+
+      ! --- Copy remaining input
+      do
+         read(fin,'(a)',iostat=ios) line
+         if(ios.ne.0) exit
+         write(fout,'(a)') trim(line)
+      end do
+
+      close(fin)
+      close(fout)
+
+      write(*,*) 'Projected state written to input_projected'
+
+      end subroutine print_projected
